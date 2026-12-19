@@ -193,7 +193,7 @@ if (dialog) {
   window.addEventListener('shatsu:roomstate', () => {
     const pb = window.shatsuRoomPlayback;
     if (!pb) return;
-    const key = [pb.provider, pb.trackId || pb.videoId, pb.revision].join(':');
+    const key = [pb.provider, pb.trackId || pb.videoId].join(':');
     if (lastTrack && key !== lastTrack) play('track');
     lastTrack = key;
     const count = Number(pb.participantCount) || 0;
