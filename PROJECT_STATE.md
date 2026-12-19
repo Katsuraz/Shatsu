@@ -183,3 +183,12 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Raised key Sound Studio controls to practical touch-target heights and added visible keyboard focus styling to tabs, panels, buttons, inputs and selects.
 - This is a source-level layout/accessibility refinement only. No browser, screen-reader or Android runtime validation has been performed yet.
 - CI: the HTML accessibility commit has a queued Shatsu CI run (run 50539272404); the later CSS commit did not yet show a push run when checked. Do not treat this pass as CI-verified until the latest branch head completes successfully.
+
+## Audio event routing and overlap pass — 2026-12-20
+
+- Audited the current app integration points: room-state snapshots are emitted from the state receiver, room exit explicitly resets the sound snapshot, and toast notifications emit a separate local notice event.
+- Confirmed participant join/leave detection compares online participant ID sets, while chat cues compare the latest message ID. Track and playback transitions are handled as mutually exclusive cues per room-state update to avoid stacking both for one transition.
+- Added a four-voice ceiling to the local Web Audio cue service. When rapid events exceed the ceiling, the oldest cue is faded/stopped and cleaned up instead of allowing unbounded overlapping oscillators.
+- Page exit now stops and clears tracked voices, clears cue-throttle timestamps, and closes the audio context.
+- This is source-level validation only. Real browser autoplay behavior, timing under rapid events, and two-listener Android/desktop behavior remain untested until the consolidated QA stage.
+- Commit: 71feb4dc015db4c326bd145e54d3c70ade613c03.
