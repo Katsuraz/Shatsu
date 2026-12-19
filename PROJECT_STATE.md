@@ -144,8 +144,8 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 
 ## 11. Sound Studio integration batch — 2026-12-20
 
-- Added `public/sound-studio-core.js`: typed seven-cue catalog, five categories, bounded settings normalization, v1-to-v2 migration, six deterministic presets including Combat Focus, per-event override helpers and independent reset.
-- Reworked `public/sound-studio.js` to use the shared core; added category filtering, per-event reset, accessible volume/pitch labels, custom-preset tracking, cue throttling, and track/participant/chat room-state cues.
+- Added `public/sound-studio-core.js`: typed nine-cue catalog, five categories, bounded settings normalization, v1-to-v2 migration, six deterministic presets including Combat Focus, per-event override helpers and independent reset.
+- Reworked `public/sound-studio.js` to use the shared core; added category filtering, per-event reset, accessible volume/pitch labels, custom-preset tracking, cue throttling, and track/playback/participant/chat room-state cues.
 - Extended the existing room-state snapshot with a stable last-message ID so incoming room chat can trigger a local cue. Sound settings and playback remain local; provider audio is untouched.
 - Updated the Sound Studio dashboard and documentation. Added `tests/sound-studio.test.js` for catalog IDs/categories, settings migration/clamping, malformed values, all six presets and per-event override/reset behavior.
 - GitHub Actions passed for core/settings commits through `b5b31516680292958299dc060f8bb9fa46b73d8b` (run 146). Newer UI/category/dashboard commits are awaiting their exact-head CI result; see the current branch Actions runs before treating the batch as fully verified.
