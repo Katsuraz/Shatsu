@@ -161,3 +161,10 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 
 - Follow-up refinements: added playback-start/pause cues and exposed the observed playback state; room exit now clears the sound module's previous snapshot to prevent false join/track cues after re-entering a room. Settings validation now rejects null/boolean numeric values rather than silently coercing them.
 - `npm run check` now includes both Sound Studio modules. Keyboard arrow/Home/End navigation is wired for Sound Studio tabs. CI passed for the module syntax-check and dashboard-sync changes (run 50537394354, exact head `4eb22628303d190fff92736d67f0dc7e2003c378`); newer project-state and keyboard-navigation commits are awaiting exact-head CI.
+
+## Notification and audio lifecycle pass
+
+- App toast notifications now emit a local `shatsu:notice` event; Sound Studio maps it to the configurable Notifications cue.
+- Sound Studio closes its Web Audio context on `pagehide` and clears the reference, avoiding a retained audio context after leaving the page.
+- Provider music playback remains untouched; notification feedback is a separate local UI cue.
+- Validation: CI is running for the follow-up commits; browser and Android runtime checks remain deferred until the consolidated test build.
