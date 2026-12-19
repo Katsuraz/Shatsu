@@ -174,3 +174,12 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - The room snapshot now includes the IDs of currently online participants, and Sound Studio compares online membership transitions rather than relying only on a participant count. This avoids treating a count change as proof of a particular join/leave transition and handles online/offline changes explicitly.
 - Participant IDs are used only by the in-page sound event bridge; no IDs are sent to the server or included in sound settings.
 - CI for this follow-up is pending. Runtime event behavior still requires the planned two-listener desktop/Android smoke test.
+
+## Mobile layout and accessibility pass — 2026-12-20
+
+- Added explicit tab-to-panel relationships for all five Sound Studio sections using stable tab/panel IDs, `aria-controls`, `aria-labelledby`, and focusable tab panels.
+- Preserved the existing roving-tabindex keyboard navigation and made the initial Home tab's focus state explicit in the markup.
+- Improved narrow-screen dialog sizing, landscape-height handling, horizontal tab scrolling, and compact mixer/event controls for touch use.
+- Raised key Sound Studio controls to practical touch-target heights and added visible keyboard focus styling to tabs, panels, buttons, inputs and selects.
+- This is a source-level layout/accessibility refinement only. No browser, screen-reader or Android runtime validation has been performed yet.
+- CI: the HTML accessibility commit has a queued Shatsu CI run (run 50539272404); the later CSS commit did not yet show a push run when checked. Do not treat this pass as CI-verified until the latest branch head completes successfully.
