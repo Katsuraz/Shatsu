@@ -151,3 +151,5 @@ color:#dac9fa;text-align:center;text-decoration:none;font-size:.82rem;font-weigh
 .sound-event-controls{display:flex;align-items:center;gap:7px}.sound-event-tuning{display:flex;gap:12px;padding:0 9px 8px;color:#aa9dbb;font-size:10px}
 .sound-event-tuning label{display:flex;align-items:center;gap:5px;flex:1;min-width:0}.sound-event-tuning input{width:100%;min-width:35px;accent-color:#c6a1ef}
 @media(max-width:430px){.sound-event-tuning{flex-direction:column;gap:5px}.sound-event-tuning label{width:100%}}
+
+.sound-event-reset{flex:none;border:1px solid #5b4b6d;border-radius:8px;background:#30263b;color:#e7d8f5;padding:7px 9px;font-size:10px;font-weight:750;cursor:pointer}.sound-custom-note{font-size:11px;color:#a99db8;padding:5px 2px}
