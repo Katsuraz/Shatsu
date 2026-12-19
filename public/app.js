@@ -210,7 +210,7 @@ function receiveState(next) {
     syncPlayer(true);
   } else if (oldPlayback?.revision !== state.playback.revision) syncPlayer(true);
   if (!hasTrack()) { dom.start.hidden = true; dom.placeholder.hidden = false; }
-  window.shatsuRoomPlayback = { provider: state.playback.provider, trackId: state.playback.trackId, videoId: state.playback.videoId, revision: state.playback.revision, participantCount: connected, lastMessageId: state.messages.at(-1)?.id || null, playing: state.playback.playing };
+  window.shatsuRoomPlayback = { provider: state.playback.provider, trackId: state.playback.trackId, videoId: state.playback.videoId, revision: state.playback.revision, participantCount: connected, onlineParticipantIds: state.participants.filter(p => p.online).map(p => p.id), lastMessageId: state.messages.at(-1)?.id || null, playing: state.playback.playing };
   window.dispatchEvent(new CustomEvent('shatsu:roomstate', { detail: { ...window.shatsuRoomPlayback } }));
 }
 function renderQueue() {
