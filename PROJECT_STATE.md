@@ -160,4 +160,4 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 5. Keep recorded sound assets out until provenance and redistribution licenses are verified. Continue using original synthesized local cues for now.
 
 - Follow-up refinements: added playback-start/pause cues and exposed the observed playback state; room exit now clears the sound module's previous snapshot to prevent false join/track cues after re-entering a room. Settings validation now rejects null/boolean numeric values rather than silently coercing them.
-- `npm run check` now includes both Sound Studio modules. The exact CI run for the package-script update is still being checked; the latest UI sync change is newer than that run.
+- `npm run check` now includes both Sound Studio modules. Keyboard arrow/Home/End navigation is wired for Sound Studio tabs. CI passed for the module syntax-check and dashboard-sync changes (run 50537394354, exact head `4eb22628303d190fff92736d67f0dc7e2003c378`); newer project-state and keyboard-navigation commits are awaiting exact-head CI.
