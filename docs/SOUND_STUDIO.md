@@ -5,7 +5,7 @@ Sound Studio adapts the workflow of the separate ShatsuSounds-Fabric Minecraft m
 ## Current implementation
 
 - Home dashboard with active preset, enabled-sound count and shortcuts; Library, Mixer, Presets and Tools sections.
-- Seven local synthesized cues: click, confirmation, track change, participant join/leave, chat and notice.
+- Nine local synthesized cues: click, confirmation, track change, playback start/pause, participant join/leave, chat and notice.
 - Searchable, category-filterable catalog with per-cue enable/disable, volume, pitch and reset.
 - Master and category levels for Interface, Playback, Room activity, Chat and Notifications.
 - Six profiles: Balanced, Soft ASMR, Crisp & Tactile, Immersive, Combat Focus and Minimal.
