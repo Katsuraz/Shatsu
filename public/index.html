@@ -120,26 +120,26 @@
     <div class="sound-studio-heading"><div><span class="eyebrow">PERSONAL AUDIO SETTINGS</span><h2 id="sound-studio-title">Sound Studio</h2></div><button id="sound-studio-close" type="button" aria-label="Close Sound Studio">✕</button></div>
     <p class="sound-studio-lead">Shape Shatsu's little interface sounds. Music playback from YouTube, Audius and Spotify is never processed by this studio.</p>
     <div class="sound-studio-tabs" role="tablist" aria-label="Sound Studio sections">
-      <button type="button" data-sound-tab="home" role="tab" aria-selected="true" class="selected">Home</button>
-      <button type="button" data-sound-tab="library" role="tab" aria-selected="false">Library</button>
-      <button type="button" data-sound-tab="mixer" role="tab" aria-selected="false">Mixer</button>
-      <button type="button" data-sound-tab="presets" role="tab" aria-selected="false">Presets</button>
-      <button type="button" data-sound-tab="tools" role="tab" aria-selected="false">Tools</button>
+      <button type="button" id="sound-tab-home" data-sound-tab="home" role="tab" aria-controls="sound-page-home" aria-selected="true" tabindex="0" class="selected">Home</button>
+      <button type="button" id="sound-tab-library" data-sound-tab="library" role="tab" aria-controls="sound-page-library" aria-selected="false" tabindex="-1">Library</button>
+      <button type="button" id="sound-tab-mixer" data-sound-tab="mixer" role="tab" aria-controls="sound-page-mixer" aria-selected="false" tabindex="-1">Mixer</button>
+      <button type="button" id="sound-tab-presets" data-sound-tab="presets" role="tab" aria-controls="sound-page-presets" aria-selected="false" tabindex="-1">Presets</button>
+      <button type="button" id="sound-tab-tools" data-sound-tab="tools" role="tab" aria-controls="sound-page-tools" aria-selected="false" tabindex="-1">Tools</button>
     </div>
-    <section data-sound-page="home" class="sound-page">
+    <section id="sound-page-home" data-sound-page="home" class="sound-page" role="tabpanel" aria-labelledby="sound-tab-home" tabindex="0">
       <div class="sound-home-card"><span>♫</span><div><strong>Your sound, your space.</strong><p>Adjust small UI cues for clicks, track changes, chat and room activity.</p><p class="sound-home-meta">Active preset: <strong id="sound-active-preset">Balanced</strong> · <span id="sound-library-summary">9 of 9 sounds enabled</span></p></div></div>
       <div class="sound-home-actions"><button type="button" data-go-sound-tab="library">Sound library ↗</button><button type="button" data-go-sound-tab="mixer">Open mixer ↗</button><button type="button" data-go-sound-tab="presets">Browse presets ↗</button></div>
       <p class="sound-scope-note">These are locally generated interface cues, not sound effects from the Minecraft mod. No shared-room audio or music stream is changed.</p>
       <button type="button" class="sound-reset" id="sound-reset">Restore default sound settings</button>
     </section>
-    <section data-sound-page="library" class="sound-page" hidden>
+    <section id="sound-page-library" data-sound-page="library" class="sound-page" role="tabpanel" aria-labelledby="sound-tab-library" tabindex="0" hidden>
       <label class="sound-search-label" for="sound-search">Find a sound</label><input id="sound-search" class="sound-search" type="search" placeholder="Search clicks, track changes, chat...">
       <label class="sound-search-label" for="sound-category-filter">Category</label><select id="sound-category-filter" class="sound-search"><option value="all">All sounds</option><option value="interface">Interface</option><option value="playback">Playback</option><option value="room">Room activity</option><option value="chat">Chat</option><option value="notifications">Notifications</option></select>
       <div id="sound-library" class="sound-library"></div>
     </section>
-    <section data-sound-page="mixer" class="sound-page" hidden><div id="sound-mixer" class="sound-mixer"></div></section>
-    <section data-sound-page="presets" class="sound-page" hidden><div id="sound-presets" class="sound-presets"></div></section>
-    <section data-sound-page="tools" class="sound-page" hidden><div id="sound-diagnostics" class="sound-diagnostics"></div></section>
+    <section id="sound-page-mixer" data-sound-page="mixer" class="sound-page" role="tabpanel" aria-labelledby="sound-tab-mixer" tabindex="0" hidden><div id="sound-mixer" class="sound-mixer"></div></section>
+    <section id="sound-page-presets" data-sound-page="presets" class="sound-page" role="tabpanel" aria-labelledby="sound-tab-presets" tabindex="0" hidden><div id="sound-presets" class="sound-presets"></div></section>
+    <section id="sound-page-tools" data-sound-page="tools" class="sound-page" role="tabpanel" aria-labelledby="sound-tab-tools" tabindex="0" hidden><div id="sound-diagnostics" class="sound-diagnostics"></div></section>
     <p id="sound-status" class="sound-status" role="status">Ready.</p>
   </dialog>
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
