@@ -32,17 +32,18 @@ if (dialog) {
   let audio = null;
   let activeTab = 'home';
   let lastTrack = '';
+  let lastParticipantCount = 0;
 
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem('shatsu.soundStudio') || 'null');
-      if (saved?.version !== 1) return structuredClone(defaults);
+      if (saved?.version !== 1) return JSON.parse(JSON.stringify(defaults));
       return {
-        ...structuredClone(defaults), ...saved,
+        ...JSON.parse(JSON.stringify(defaults)), ...saved,
         categories: { ...defaults.categories, ...(saved.categories || {}) },
         events: saved.events && typeof saved.events === 'object' ? saved.events : {}
       };
-    } catch { return structuredClone(defaults); }
+    } catch { return JSON.parse(JSON.stringify(defaults)); }
   }
   function save() {
     try { localStorage.setItem('shatsu.soundStudio', JSON.stringify(settings)); }
@@ -121,10 +122,21 @@ if (dialog) {
       const name = document.createElement('strong'); name.textContent = item.name;
       const group = document.createElement('span'); group.textContent = item.category;
       copy.append(name, group);
+      const controls = document.createElement('div'); controls.className = 'sound-event-controls';
       const preview = document.createElement('button'); preview.type = 'button'; preview.textContent = 'Preview'; preview.addEventListener('click', () => play(item.id));
       const enabled = document.createElement('input'); enabled.type = 'checkbox'; enabled.checked = eventSettings(item.id).enabled !== false; enabled.setAttribute('aria-label', 'Enable ' + item.name);
       enabled.addEventListener('change', () => { settings.events[item.id] = { ...eventSettings(item.id), enabled: enabled.checked }; save(); });
-      row.append(copy, enabled, preview); root.append(row);
+      const custom = eventSettings(item.id);
+      const volume = document.createElement('input'); volume.type = 'range'; volume.min = '0'; volume.max = '1.5'; volume.step = '.05'; volume.value = String(custom.volume ?? 1); volume.title = 'Sound volume';
+      volume.addEventListener('input', () => { settings.events[item.id] = { ...eventSettings(item.id), volume: Number(volume.value) }; save(); });
+      const pitch = document.createElement('input'); pitch.type = 'range'; pitch.min = '.5'; pitch.max = '2'; pitch.step = '.05'; pitch.value = String(custom.pitch ?? 1); pitch.title = 'Sound pitch';
+      pitch.addEventListener('input', () => { settings.events[item.id] = { ...eventSettings(item.id), pitch: Number(pitch.value) }; save(); });
+      controls.append(enabled, preview);
+      const detail = document.createElement('div'); detail.className = 'sound-event-tuning';
+      const volumeLabel = document.createElement('label'); volumeLabel.append('Volume ', volume);
+      const pitchLabel = document.createElement('label'); pitchLabel.append('Pitch ', pitch);
+      detail.append(volumeLabel, pitchLabel);
+      row.append(copy, controls); root.append(row, detail);
     }
     if (!root.children.length) root.textContent = 'No matching sounds.';
   }
@@ -167,7 +179,7 @@ if (dialog) {
   $('sound-studio-close')?.addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('[data-sound-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.soundTab)));
   $('sound-search')?.addEventListener('input', event => renderLibrary(event.target.value));
-  $('sound-reset')?.addEventListener('click', () => { settings = structuredClone(defaults); save(); render(); status('Sound settings restored.'); });
+  $('sound-reset')?.addEventListener('click', () => { settings = JSON.parse(JSON.stringify(defaults)); save(); render(); status('Sound settings restored.'); });
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled || dialog.contains(button) || button.id === 'sound-studio-open') return;
@@ -184,6 +196,9 @@ if (dialog) {
     const key = [pb.provider, pb.trackId || pb.videoId, pb.revision].join(':');
     if (lastTrack && key !== lastTrack) play('track');
     lastTrack = key;
+    const count = Number(pb.participantCount) || 0;
+    if (lastParticipantCount && count > lastParticipantCount) play('join');
+    lastParticipantCount = count;
   });
   window.addEventListener('shatsu:sound', event => play(event.detail?.id));
   status('Ready. Sound settings are saved on this device.');
