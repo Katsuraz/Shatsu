@@ -354,6 +354,7 @@ async function act(type, extra = {}) {
   catch (error) { showToast(error.message); return null; }
 }
 async function leaveRoom() {
+  window.dispatchEvent(new Event('shatsu:roomleave'));
   if (events) events.close(); events = null;
   clearInterval(updateInterval); clearInterval(presenceInterval); clearInterval(clockInterval);
   if (credentials) sessionStorage.removeItem(`shatsu.${credentials.code}`);
