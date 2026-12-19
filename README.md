@@ -89,6 +89,7 @@ APK: `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub workflow bu
 
 ## Features
 
+- **Sound Studio (experimental branch):** local interface sound library with preview/enable toggles, per-sound volume and pitch, master/category mixer, five listening presets, and basic audio diagnostics. Settings are stored locally per device. It generates small UI cues with Web Audio and never captures, filters, modifies, or re-streams YouTube, Audius or Spotify music.
 - Private, randomly generated 8-character room codes with 16 listeners maximum.
 - Queue, room chat, room permissions; host can play/pause/seek/skip.
 - Official YouTube embedded player, visible in the room.
