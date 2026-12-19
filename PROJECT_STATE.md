@@ -1,0 +1,137 @@
+# Shatsu — Project State
+
+**Project:** Shatsu listen-together app  
+**Repository:** `Katsuraz/Shatsu`  
+**Current work branch:** `feature/sound-studio`  
+**Related reference project:** `Katsuraz/ShatsuSounds-Fabric`  
+**Status:** Planning checkpoint — Sound Studio prototype exists on this branch; integration is not approved for merge.
+
+## 1. Goal
+
+Adapt the useful Sound Studio capabilities from ShatsuSounds-Fabric into the Shatsu listen-together app. The goal is to make Shatsu's own interface and room feedback configurable, discoverable and polished, while preserving the existing provider playback model and room synchronization.
+
+This is a feature adaptation, not a direct port of Minecraft code.
+
+## 2. Reference mod study
+
+The Fabric mod's Cozy Sound Studio provides these reusable product ideas:
+
+- **Home dashboard:** shortcuts to the sound library, active preset, mixer and diagnostics.
+- **Searchable sound library:** catalog entries, category filtering, preview playback, per-event enable/disable, volume and pitch controls, and reset.
+- **Mixer:** master volume plus category-level volume controls.
+- **Presets:** Balanced, Soft ASMR, Crisp & Tactile, Immersive, Combat Focus and Minimal.
+- **Tools / diagnostics:** catalog status, test playback and optional integration/dependency status.
+- **Persistent settings:** a profile saved locally and restored on startup.
+- **Scoped sound handling:** the mod limits its gain changes to events in its own catalog rather than changing arbitrary vanilla or other-mod sounds.
+
+The mod also has a curated recorded-audio pipeline (README describes 166 CC0-derived mono OGG recordings), sound-event mappings and tests for the packaged assets. These are separate from the UI concepts and require a per-asset licensing/provenance review before any reuse in the web app.
+
+Reference implementation files reviewed:
+- `src/main/java/dev/shatsu/sounds/client/ShatsuScreen.java`
+- `src/main/java/dev/shatsu/sounds/ShatsuConfig.java`
+- `src/main/java/dev/shatsu/sounds/ShatsuCatalog.java`
+- `src/main/java/dev/shatsu/sounds/mixin/SoundEngineMixin.java`
+- `README.md`
+
+## 3. Product boundary
+
+Shatsu is a listen-together app with provider-owned playback. Its current architecture uses each listener's own supported Audius, YouTube or Spotify playback path; the room shares track/timeline state, not music audio bytes.
+
+Therefore, Sound Studio must initially control **Shatsu-generated local interface sounds only**:
+- button and navigation feedback;
+- chat and room activity cues;
+- track-change and playback-state cues;
+- local notification / status cues.
+
+It must not capture, extract, filter, re-stream, alter or attempt to synchronize provider music audio. The Minecraft mod's event IDs and Minecraft-specific sound mappings are not applicable to the app. Any recorded sound imported from the mod must have its source and license verified before inclusion.
+
+A future music equalizer or DSP feature would be a separate proposal. It cannot be assumed to work across YouTube, Audius and Spotify's distinct players.
+
+## 4. Target feature plan
+
+### Phase A — Audit and foundations
+1. Review the existing app event points and identify real UI/room events that should emit a sound cue.
+2. Define a small typed sound catalog: stable ID, display name, category, asset/source, default enabled state, default volume and pitch, and license/provenance metadata where applicable.
+3. Replace hard-coded sound behavior with one small local Sound Studio controller / audio service.
+4. Define a versioned settings schema and safe defaults, with validation and migration handling.
+
+### Phase B — Core Sound Studio
+1. Add a Sound Studio entry point in the room UI and a responsive modal/panel.
+2. Add Home, Library, Mixer, Presets and Tools sections, following the mod's information architecture.
+3. Build a searchable, category-filterable sound library with preview, enable/disable, per-sound volume/pitch and reset.
+4. Add master volume and category sliders.
+5. Add six profiles inspired by the mod: Balanced, Soft ASMR, Crisp & Tactile, Immersive, Combat Focus and Minimal. Presets should be documented and deterministic.
+6. Persist settings locally per device. Do not imply that preferences synchronize across room participants.
+
+### Phase C — Audio assets and event integration
+1. Inventory current UI interactions and room events; map only intentional, non-duplicative events to cues.
+2. Use short, lightweight, properly licensed sound assets. Prefer original app-specific assets or assets with verified compatible licenses and attribution.
+3. Do not blindly copy Minecraft recordings or mappings. Audit each candidate asset and its redistribution terms first.
+4. Ensure previews stop cleanly, overlapping cues are rate-limited where needed, and muted/disabled categories remain silent.
+5. Add graceful fallback when Web Audio is unavailable or browser autoplay restrictions require a user gesture.
+
+### Phase D — Diagnostics, accessibility and QA
+1. Show whether the audio API is supported, whether the catalog loaded, and whether local settings can be saved.
+2. Add a test-sound action and clear failure messages; do not claim to diagnose device hardware beyond what the browser exposes.
+3. Verify keyboard access, focus handling, labels, reduced-motion behavior and small-screen layouts.
+4. Test on desktop Chrome/Brave and Android Chrome/WebView.
+5. Run `npm run check` and `npm test`; add focused tests for settings validation/migration, catalog integrity and event routing.
+6. Manually test two listeners for room events, while confirming that each listener's sound preferences remain local.
+
+## 5. Architecture proposal
+
+- **Sound catalog:** static app-owned metadata, independent from provider media.
+- **Sound service:** one entry point such as `playUiSound(id)`; owns Web Audio lifecycle, gain, pitch, preview cancellation and event throttling.
+- **Settings:** versioned local profile (master, category levels, per-event overrides, enabled flags and preset name).
+- **UI:** Sound Studio reads/writes settings through the service; UI components should not create their own oscillators or bypass the catalog.
+- **Room events:** app event handlers emit semantic cues (for example, `track-changed` or `participant-joined`) rather than hard-coding audio playback throughout the UI.
+- **Assets:** local static files with a manifest and attribution/provenance notes.
+
+## 6. Existing branch checkpoint
+
+The branch currently contains an initial experimental implementation:
+- `public/sound-studio.js`: six synthesized preview/UI cues, local settings, basic mixer, five initial presets, diagnostics and event hooks.
+- `public/index.html`: Sound Studio dialog and navigation entry.
+- `public/styles.css`: initial styling.
+- `public/app.js`: exposes room playback / participant-count state for the sound module.
+- `docs/SOUND_STUDIO.md`: initial notes and manual smoke-test outline.
+
+This prototype is **not yet the target implementation**. Gaps to address in the planned work:
+- its six synthesized tones are not a real recorded sound library;
+- it currently has five presets and does not include Combat Focus;
+- category and event controls need a deliberate catalog/settings API rather than growing as UI-specific code;
+- participant/track event routing needs validation against the actual room event lifecycle to avoid false or duplicate cues;
+- diagnostics are basic browser capability checks, not full catalog/asset validation;
+- the branch has not been verified in a live browser, on Android, or by CI.
+
+## 7. Non-goals for the first release
+
+- Processing or equalizing provider music audio.
+- Replacing YouTube, Audius or Spotify players.
+- Broadcasting or synchronizing UI sound files through the room server.
+- Importing Minecraft-specific event IDs, mixins or mod dependencies.
+- Copying recorded assets before license and attribution review.
+- Building a full sound editor, spatial audio engine or cross-provider audio mixer.
+
+## 8. Definition of done
+
+The first integrated release is ready for review when:
+- every supported UI sound is represented in the catalog and can be searched / previewed;
+- master, category and per-event controls behave consistently;
+- all six presets apply documented values and survive reload;
+- local settings validate, persist and recover safely from malformed/old data;
+- room event cues fire once for the correct event and respect local mute/volume settings;
+- diagnostics report actual app-level status without overclaiming;
+- desktop and Android smoke tests pass;
+- `npm run check` and `npm test` pass;
+- asset provenance and attribution are documented;
+- the feature remains isolated from provider-owned music playback.
+
+## 9. Immediate next steps
+
+1. Audit the current prototype and the app's actual DOM / room event lifecycle.
+2. Define the catalog schema and settings API before adding more sounds.
+3. Add tests for settings and event routing.
+4. Decide whether to create original app UI sounds or reuse individually verified assets.
+5. Implement the full six-preset, catalog-driven Sound Studio against the agreed architecture.
+6. Complete desktop and Android QA before proposing a merge to the default branch.
