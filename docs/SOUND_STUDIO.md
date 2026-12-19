@@ -1,28 +1,22 @@
 # Shatsu Sound Studio
 
-The Sound Studio adapts the workflow of the separate ShatsuSounds-Fabric Minecraft mod to the Shatsu listen-together web app. It does not copy the mod's Minecraft event catalog or its recorded game audio.
+Sound Studio adapts the workflow of the separate ShatsuSounds-Fabric Minecraft mod to the Shatsu listen-together web app. It does not copy Minecraft event IDs or unverified game-audio assets.
 
-## Included in this integration branch
+## Current implementation
 
 - Home, Library, Mixer, Presets and Tools sections.
-- Local previewable UI cues for clicks, confirmations, track changes, room joins, chat and notices.
-- Per-cue enable/disable, volume and pitch.
-- Master and category volume controls for Interface, Playback, Room activity, Chat and Notifications.
-- Five quick profiles: Balanced, Soft ASMR, Crisp & Tactile, Immersive and Minimal.
-- Local browser storage for settings, plus basic Web Audio and storage diagnostics.
-- Room-state integration for track-change and listener-join cues.
+- Seven local synthesized cues: click, confirmation, track change, participant join/leave, chat and notice.
+- Searchable catalog with per-cue enable/disable, volume, pitch and reset.
+- Master and category levels for Interface, Playback, Room activity, Chat and Notifications.
+- Six profiles: Balanced, Soft ASMR, Crisp & Tactile, Immersive, Combat Focus and Minimal.
+- Version 2 local settings schema with migration from the original version 1 format, validation and bounded values.
+- Room-state cue handling based on the app's existing room-state event.
+- Automated tests for catalog integrity, settings migration, malformed data, preset behavior and per-event overrides.
 
-## Important boundaries
+## Boundaries
 
-The cues are synthesized locally with the Web Audio API. They are interface feedback, not the Minecraft mod's actual recordings. This studio does not process or capture provider media, does not change the shared room timeline, and does not synchronize local sound preferences between listeners. YouTube, Audius and Spotify playback remains on each provider's own supported player.
+Cues are synthesized locally with Web Audio. They are interface feedback, not the Minecraft mod's recorded audio. Sound Studio does not capture, filter, process or synchronize provider music, and sound preferences remain local to each listener. YouTube, Audius and Spotify playback stays on each provider's supported player.
 
-## Manual smoke test
+## Remaining validation
 
-1. Open a Shatsu room and choose **Sound Studio** in the room sidebar.
-2. Visit Library and preview each cue; toggle one off and confirm it stays silent.
-3. Adjust the master and category sliders, then reload and confirm settings persist.
-4. Apply each preset and verify the mixer values change.
-5. Change tracks and join from a second browser to test track-change and room-join cues.
-6. Open Tools and verify Audio API and Storage status.
-
-This branch is an implementation checkpoint, not a live-browser verification. Test on desktop Chrome/Brave and Android WebView before merging.
+Automated tests do not prove browser audio output or live room-event behavior. Desktop Chrome/Brave and Android WebView validation is still required before merge. Asset licensing review is required before adding any recorded audio library.
