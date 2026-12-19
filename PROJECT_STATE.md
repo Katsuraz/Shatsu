@@ -158,3 +158,6 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 3. Verify actual room event semantics and decide which additional semantic cues should be routed; do not infer participant identity from counts.
 4. Complete diagnostics and mobile/desktop layout refinements, then update this checkpoint with exact CI evidence.
 5. Keep recorded sound assets out until provenance and redistribution licenses are verified. Continue using original synthesized local cues for now.
+
+- Follow-up refinements: added playback-start/pause cues and exposed the observed playback state; room exit now clears the sound module's previous snapshot to prevent false join/track cues after re-entering a room. Settings validation now rejects null/boolean numeric values rather than silently coercing them.
+- `npm run check` now includes both Sound Studio modules. The exact CI run for the package-script update is still being checked; the latest UI sync change is newer than that run.
