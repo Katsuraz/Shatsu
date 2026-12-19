@@ -20,3 +20,7 @@ Cues are synthesized locally with Web Audio. They are interface feedback, not th
 ## Remaining validation
 
 Automated tests do not prove browser audio output or live room-event behavior. Desktop Chrome/Brave and Android WebView validation is still required before merge. Asset licensing review is required before adding any recorded audio library.
+
+## App notification and lifecycle integration
+
+Room/app toast notifications emit a local notification cue through the Sound Studio event bridge. The cue uses the Notifications category and can be disabled or tuned independently in the Library and Mixer. The Web Audio context is closed when the page is being unloaded. These cues are local interface feedback only and do not modify provider audio.
