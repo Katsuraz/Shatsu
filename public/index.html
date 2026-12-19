@@ -110,11 +110,36 @@
         <div class="panel queue-panel"><div class="panel-heading"><h2>Up next</h2><span id="queue-count" class="chip subdued">0 songs</span></div><div id="queue-list" class="queue-list"><p class="empty-list">The queue's wide open. Add a song!</p></div></div>
         <div class="panel chat-panel"><div class="panel-heading"><h2>Room chat <span class="chat-heart">♡</span></h2></div><div id="messages" class="messages" role="log" aria-label="Room chat"><p class="empty-list">Say hi to your friends 👋</p></div><form id="chat-form" class="chat-composer"><input id="chat-text" maxlength="280" placeholder="Say something nice..." aria-label="Chat message"><button type="submit" aria-label="Send message">↗</button></form></div>
         <div class="panel spotify-panel"><div class="panel-heading"><h2>Spotify</h2><span class="chip subdued">PREMIUM</span></div><p id="spotify-status">Spotify authorization is loading…</p><button type="button" id="spotify-connect" class="spotify-connect">Connect Spotify</button><p class="tiny-provider-note">Each listener connects their own account. Spotify playback is controlled via the official Web API, not re-streamed.</p></div>
+        <button id="sound-studio-open" class="sound-studio-open" type="button">♫ Sound Studio</button>
         <button id="leave-btn" class="leave-btn">← Leave room</button>
       </aside>
     </main>
     <footer class="footer"><span>shatsu · v0.4.1 alpha</span><span>listen closer, even from afar ♡</span></footer>
   </div>
+  <dialog class="sound-studio-dialog" id="sound-studio" aria-labelledby="sound-studio-title">
+    <div class="sound-studio-heading"><div><span class="eyebrow">PERSONAL AUDIO SETTINGS</span><h2 id="sound-studio-title">Sound Studio</h2></div><button id="sound-studio-close" type="button" aria-label="Close Sound Studio">✕</button></div>
+    <p class="sound-studio-lead">Shape Shatsu's little interface sounds. Music playback from YouTube, Audius and Spotify is never processed by this studio.</p>
+    <div class="sound-studio-tabs" role="tablist" aria-label="Sound Studio sections">
+      <button type="button" data-sound-tab="home" role="tab" aria-selected="true" class="selected">Home</button>
+      <button type="button" data-sound-tab="library" role="tab" aria-selected="false">Library</button>
+      <button type="button" data-sound-tab="mixer" role="tab" aria-selected="false">Mixer</button>
+      <button type="button" data-sound-tab="presets" role="tab" aria-selected="false">Presets</button>
+      <button type="button" data-sound-tab="tools" role="tab" aria-selected="false">Tools</button>
+    </div>
+    <section data-sound-page="home" class="sound-page">
+      <div class="sound-home-card"><span>♫</span><div><strong>Your sound, your space.</strong><p>Adjust small UI cues for clicks, track changes, chat and room activity.</p></div></div>
+      <p class="sound-scope-note">These are locally generated interface cues, not sound effects from the Minecraft mod. No shared-room audio or music stream is changed.</p>
+      <button type="button" class="sound-reset" id="sound-reset">Restore default sound settings</button>
+    </section>
+    <section data-sound-page="library" class="sound-page" hidden>
+      <label class="sound-search-label" for="sound-search">Find a sound</label><input id="sound-search" class="sound-search" type="search" placeholder="Search clicks, track changes, chat...">
+      <div id="sound-library" class="sound-library"></div>
+    </section>
+    <section data-sound-page="mixer" class="sound-page" hidden><div id="sound-mixer" class="sound-mixer"></div></section>
+    <section data-sound-page="presets" class="sound-page" hidden><div id="sound-presets" class="sound-presets"></div></section>
+    <section data-sound-page="tools" class="sound-page" hidden><div id="sound-diagnostics" class="sound-diagnostics"></div></section>
+    <p id="sound-status" class="sound-status" role="status">Ready.</p>
+  </dialog>
   <dialog class="guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-heading"><span class="eyebrow">SHATSU STARTER GUIDE</span><button type="button" class="guide-close" data-close-guide aria-label="Close guide">✕</button></div>
     <h2 id="guide-title">Listen together in minutes ♫</h2>
@@ -131,5 +156,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js" type="module"></script>
   <script src="/guide.js" type="module"></script>
+  <script src="/sound-studio.js" type="module"></script>
 </body>
 </html>
