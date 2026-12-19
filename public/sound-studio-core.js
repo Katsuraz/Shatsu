@@ -24,7 +24,7 @@ export function normalizeSoundSettings(input){
  const out=fresh(SOUND_DEFAULTS);
  if(!input||typeof input!=='object'||Array.isArray(input)||(input.version!==1&&input.version!==2))return out;
  out.master=clamp(input.master,0,1.5,out.master);
- out.preset=Object.hasOwn(SOUND_PRESETS,input.preset)?input.preset:'Balanced';
+ out.preset=input.preset==='Custom'?'Custom':Object.hasOwn(SOUND_PRESETS,input.preset)?input.preset:'Balanced';
  if(input.categories&&typeof input.categories==='object'&&!Array.isArray(input.categories))
   for(const id of CATEGORY_IDS)out.categories[id]=clamp(input.categories[id],0,1.5,out.categories[id]);
  if(input.events&&typeof input.events==='object'&&!Array.isArray(input.events))for(const id of EVENT_IDS){
