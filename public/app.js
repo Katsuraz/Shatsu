@@ -46,6 +46,7 @@ const audiusPlayer = new AudiusRoomPlayer(dom.audiusAudio, {
 });
 
 function showToast(message) {
+  window.dispatchEvent(new CustomEvent('shatsu:notice'));
   dom.toast.textContent = message;
   dom.toast.classList.add('visible');
   clearTimeout(toastTimeout);
