@@ -127,7 +127,13 @@ The first integrated release is ready for review when:
 - asset provenance and attribution are documented;
 - the feature remains isolated from provider-owned music playback.
 
-## 9. Immediate next steps
+## 9. Repository-local agent workflow added
+
+Added `AGENTS.md` and `docs/agents/` with nine specialist playbooks: planner, architect, docs-lookup, tdd-guide, build-error-resolver, code-reviewer, typescript-reviewer, security-reviewer and refactor-cleaner.
+
+These are ECC-inspired, Shatsu-specific instructions modeled on the repository-local workflow used in Shatsu-Music. They are not a bundled ECC distribution or autonomous agent runtime. No hooks, paid services, new dependencies, background agents or external data transfers were installed. Agents must be applied as explicit review perspectives and must not be reported as independently executed unless a real runtime does so.
+
+## 10. Immediate next steps
 
 1. Audit the current prototype and the app's actual DOM / room event lifecycle.
 2. Define the catalog schema and settings API before adding more sounds.
