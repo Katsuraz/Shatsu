@@ -209,6 +209,7 @@ function receiveState(next) {
     syncPlayer(true);
   } else if (oldPlayback?.revision !== state.playback.revision) syncPlayer(true);
   if (!hasTrack()) { dom.start.hidden = true; dom.placeholder.hidden = false; }
+  window.shatsuRoomPlayback = { provider: state.playback.provider, trackId: state.playback.trackId, videoId: state.playback.videoId, revision: state.playback.revision };
   window.dispatchEvent(new Event('shatsu:roomstate'));
 }
 function renderQueue() {
