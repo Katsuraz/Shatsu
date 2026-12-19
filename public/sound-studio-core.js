@@ -44,7 +44,7 @@ export function applySoundPreset(settings,name){
 }
 export function updateSoundEvent(settings,id,patch){
  if(!EVENT_IDS.has(id)||!patch||typeof patch!=='object')return normalizeSoundSettings(settings);
- const out=normalizeSoundSettings(settings),current=getSoundEventSettings(out,id);
+ const out=normalizeSoundSettings(settings),current=getSoundEventSettings(out,id);out.preset='Custom';
  out.events[id]={...current,...(typeof patch.enabled==='boolean'?{enabled:patch.enabled}:{}),
  ...(patch.volume!==undefined?{volume:clamp(patch.volume,0,1.5,current.volume)}:{}),
  ...(patch.pitch!==undefined?{pitch:clamp(patch.pitch,.5,2,current.pitch)}:{})};return out;
