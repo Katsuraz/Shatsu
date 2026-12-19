@@ -168,3 +168,9 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Sound Studio closes its Web Audio context on `pagehide` and clears the reference, avoiding a retained audio context after leaving the page.
 - Provider music playback remains untouched; notification feedback is a separate local UI cue.
 - Validation: CI is running for the follow-up commits; browser and Android runtime checks remain deferred until the consolidated test build.
+
+## Room participant event accuracy pass
+
+- The room snapshot now includes the IDs of currently online participants, and Sound Studio compares online membership transitions rather than relying only on a participant count. This avoids treating a count change as proof of a particular join/leave transition and handles online/offline changes explicitly.
+- Participant IDs are used only by the in-page sound event bridge; no IDs are sent to the server or included in sound settings.
+- CI for this follow-up is pending. Runtime event behavior still requires the planned two-listener desktop/Android smoke test.
