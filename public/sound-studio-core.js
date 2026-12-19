@@ -3,6 +3,8 @@ export const SOUND_CATALOG=Object.freeze([
 {id:'click',name:'Soft click',category:'interface',wave:'sine',start:620,end:460,duration:.045},
 {id:'confirm',name:'Warm confirm',category:'interface',wave:'sine',start:520,end:780,duration:.12},
 {id:'track',name:'Track change',category:'playback',wave:'triangle',start:440,end:660,duration:.18},
+{id:'play',name:'Playback started',category:'playback',wave:'sine',start:480,end:760,duration:.13},
+{id:'pause',name:'Playback paused',category:'playback',wave:'triangle',start:620,end:420,duration:.11},
 {id:'join',name:'Friend joined',category:'room',wave:'sine',start:520,end:880,duration:.2},
 {id:'leave',name:'Friend left',category:'room',wave:'triangle',start:660,end:440,duration:.16},
 {id:'message',name:'New message',category:'chat',wave:'triangle',start:680,end:540,duration:.09},
