@@ -11,7 +11,7 @@ export const SOUND_CATALOG=Object.freeze([
 {id:'notice',name:'Notice',category:'notifications',wave:'sine',start:740,end:520,duration:.14}
 ]);
 const CATEGORY_IDS=new Set(SOUND_CATEGORIES.map(x=>x.id)),EVENT_IDS=new Set(SOUND_CATALOG.map(x=>x.id));
-const clamp=(v,min,max,fallback)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):fallback;
+const clamp=(v,min,max,fallback)=>{const n=typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;};
 const fresh=v=>JSON.parse(JSON.stringify(v));
 export const SOUND_DEFAULTS=Object.freeze({version:2,master:.75,preset:'Balanced',categories:{interface:1,playback:.85,room:.8,chat:.8,notifications:.9},events:{}});
 export const SOUND_PRESETS=Object.freeze({
