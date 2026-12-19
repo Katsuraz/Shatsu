@@ -141,3 +141,20 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 4. Decide whether to create original app UI sounds or reuse individually verified assets.
 5. Implement the full six-preset, catalog-driven Sound Studio against the agreed architecture.
 6. Complete desktop and Android QA before proposing a merge to the default branch.
+
+## 11. Sound Studio integration batch — 2026-12-20
+
+- Added `public/sound-studio-core.js`: typed seven-cue catalog, five categories, bounded settings normalization, v1-to-v2 migration, six deterministic presets including Combat Focus, per-event override helpers and independent reset.
+- Reworked `public/sound-studio.js` to use the shared core; added category filtering, per-event reset, accessible volume/pitch labels, custom-preset tracking, cue throttling, and track/participant/chat room-state cues.
+- Extended the existing room-state snapshot with a stable last-message ID so incoming room chat can trigger a local cue. Sound settings and playback remain local; provider audio is untouched.
+- Updated the Sound Studio dashboard and documentation. Added `tests/sound-studio.test.js` for catalog IDs/categories, settings migration/clamping, malformed values, all six presets and per-event override/reset behavior.
+- GitHub Actions passed for core/settings commits through `b5b31516680292958299dc060f8bb9fa46b73d8b` (run 146). Newer UI/category/dashboard commits are awaiting their exact-head CI result; see the current branch Actions runs before treating the batch as fully verified.
+- No browser or Android runtime test has been performed. No consolidated user test build has been created.
+
+## 12. Next grouped batch
+
+1. Check the exact latest-head CI run and fix any failures before adding more work.
+2. Review the full diff for UI layout, event duplication, keyboard/focus behavior, localStorage failure handling and browser audio lifecycle.
+3. Verify actual room event semantics and decide which additional semantic cues should be routed; do not infer participant identity from counts.
+4. Complete diagnostics and mobile/desktop layout refinements, then update this checkpoint with exact CI evidence.
+5. Keep recorded sound assets out until provenance and redistribution licenses are verified. Continue using original synthesized local cues for now.
