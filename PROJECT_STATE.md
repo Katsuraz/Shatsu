@@ -474,3 +474,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Reduced-motion preferences disable animated active-line movement and smooth auto-scroll. Lyrics render with `textContent`.
 - T010–T012 are marked implemented. T013 regression coverage and R4 Audio Studio tasks remain open. This is source implementation, not browser/Android runtime QA.
 - CI for the UI integration has not yet been confirmed. No app build, deployment or merge was performed.
+
+
+## 16. R4 implementation checkpoint — Audio Studio core
+
+- Added `public/audio-studio-core.js` with local-file type/size/duration/channel/decoded-memory validation, explicit object-URL ownership and cleanup, and an isolated Web Audio graph.
+- The graph is created only from a user-selected local File and contains gain, low/mid/high EQ, compressor and limiter stages. It does not accept provider media elements or connect to the room playback graph.
+- Added bounded versioned local settings, preset defaults, bypass and reorderable effect-chain metadata, plus capability-based export format detection. Audio bytes are not persisted.
+- Added `tests/audio-studio-core.test.js` for file limits, settings normalization/storage, effect order, export capability reporting and graph/object-URL cleanup.
+- T014–T016 and T018–T019 are marked implemented at source/test level. T017 A/B comparison, T020–T022 UI and platform/privacy integration, T023–T025 consolidated verification remain open.
+- Browser/Android Web Audio and export behavior is not runtime-verified. CI for the new core is pending; no app build, deployment or merge was performed.
