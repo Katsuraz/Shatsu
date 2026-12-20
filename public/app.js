@@ -3,6 +3,7 @@ import { AudiusRoomPlayer } from './audius.js';
 import { initDiscovery, rememberRecent } from './discover.js';
 import { initLibraryUI } from './library-ui.js';
 import { createNavigation } from './navigation.js';
+import { RoomRecoveryController } from './room-recovery.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -20,6 +21,7 @@ const dom = {
   audiusCard: $('audius-card'), audiusAudio: $('audius-audio'), nativeBackgroundBtn: $('native-background-btn'), nativeBackgroundNote: $('native-background-note'), externalYoutube: $('open-original-youtube')
 };
 let mode = 'create', credentials = null, state = null, events = null;
+let recovery;
 const navigation = createNavigation({ hasRoom: () => Boolean(credentials) });
 let player = null, playerReady = false, youtubeReady = false, playerVideo = null;
 let userEnabledPlayback = false, suppressPlayerEventsUntil = 0;
@@ -71,7 +73,7 @@ async function api(path, method = 'GET', payload) {
   } catch { throw new Error('Unable to reach Shatsu. Check your internet connection.'); }
   let data;
   try { data = await response.json(); } catch { throw new Error('Unexpected server response'); }
-  if (!response.ok) throw new Error(data.error || 'Something went wrong');
+  if (!response.ok) { const error = new Error(data.error || 'Something went wrong'); error.status = response.status; throw error; }
   return data;
 }
 function isHost() { return Boolean(credentials && state && credentials.participantId === state.hostId); }
@@ -121,11 +123,37 @@ async function enterRoom(data) {
   document.title = `Shatsu · ${data.code}`;
   try { nativeBackground = nativeAudioAvailable && Boolean(window.ShatsuAndroid.isBackgroundEnabled(data.code)); }
   catch { nativeBackground = false; }
+  recovery?.stop();
+  recovery = new RoomRecoveryController({
+    resume: () => api(`/api/rooms/${credentials.code}/resume`, 'POST', { token: credentials.token }),
+    onState: async snapshot => {
+      if (snapshot.code !== credentials?.code) return;
+      receiveState(snapshot.state);
+      await measureServerTime();
+      connectEvents();
+    },
+    onStatus: status => {
+      if (!state) return;
+      dom.syncText.textContent = status === 'connected' ? 'Connected · following the room' :
+        status === 'reconnecting' ? 'Reconnecting to room…' :
+        status === 'session-expired' ? 'Session expired' :
+        status === 'room-missing' ? 'Room expired' : 'Connection unavailable · retrying…';
+    },
+    onTerminal: failure => {
+      showToast(failure === 'room-missing' ? 'This room expired or was lost after a server restart.' : 'Your room session expired. Please join again.');
+      leaveRoom();
+    }
+  });
+  recovery.start();
   receiveState(data.state);
   connectEvents();
   await measureServerTime();
   updateInterval = setInterval(() => { updateTimeline(); syncPlayer(false); }, 2000);
-  presenceInterval = setInterval(() => api(`/api/rooms/${credentials.code}/presence`, 'POST', { token: credentials.token }).catch(() => {}), 15000);
+  presenceInterval = setInterval(() => {
+    if (!credentials) return;
+    api(`/api/rooms/${credentials.code}/presence`, 'POST', { token: credentials.token })
+      .catch(error => { if (error.status === 401 || error.status === 404 || !error.status || error.status >= 500) recovery?.recover(); });
+  }, 15000);
   clockInterval = setInterval(() => measureServerTime(), 30000);
 }
 async function measureServerTime() {
@@ -139,6 +167,7 @@ async function measureServerTime() {
 function connectEvents() {
   if (events) events.close();
   events = new EventSource(`/api/rooms/${credentials.code}/events?token=${encodeURIComponent(credentials.token)}`);
+  events.onopen = () => { if (state) dom.syncText.textContent = 'Connected · following the room'; };
   events.addEventListener('state', event => {
     try {
       const next = JSON.parse(event.data);
@@ -146,7 +175,7 @@ function connectEvents() {
       else receiveState(next);
     } catch (error) { console.warn('Unable to read room event', error); }
   });
-  events.onerror = () => { dom.syncText.textContent = 'Reconnecting to room…'; };
+  events.onerror = () => { dom.syncText.textContent = 'Reconnecting to room…'; recovery?.recover(); };
 }
 function receiveState(next) {
   const oldPlayback = state?.playback;
@@ -361,6 +390,7 @@ async function leaveRoom() {
   window.dispatchEvent(new Event('shatsu:roomleave'));
   if (events) events.close(); events = null;
   clearInterval(updateInterval); clearInterval(presenceInterval); clearInterval(clockInterval);
+  recovery?.stop();
   if (credentials) sessionStorage.removeItem(`shatsu.${credentials.code}`);
   if (player) { try { player.destroy(); } catch {} }
   audiusPlayer.reset();
