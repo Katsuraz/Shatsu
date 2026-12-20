@@ -295,3 +295,22 @@ body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:flex}
 .karaoke-panel:fullscreen .karaoke-line{font-size:calc(var(--karaoke-font-size) * 1.25)}
 @media(max-width:600px){.karaoke-panel{padding:14px}.karaoke-lines{height:230px}.karaoke-offset{margin-left:0;width:100%}.karaoke-import-row{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.karaoke-line{transition:none}.karaoke-line.active{transform:none}}
+
+
+/* R4 Audio Studio is intentionally isolated from provider playback. */
+.audio-studio-panel{margin-top:14px}.audio-studio-note,.audio-studio-status{font-size:.78rem;line-height:1.55;color:#b9afca}
+.audio-studio-file{display:inline-flex;align-items:center;min-height:42px;padding:9px 13px;border-radius:10px;background:#c9a4f5;color:#21142f;font-size:.8rem;font-weight:800;cursor:pointer}
+.audio-studio-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.audio-studio-preview audio{display:block;width:100%;margin:12px 0;min-height:42px}
+.audio-studio-toolbar,.audio-studio-order{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.audio-studio-toolbar label,.audio-studio-order label{font-size:.75rem;color:#d2c7df}
+.audio-studio-toolbar select,.audio-studio-order select{min-height:36px;border:1px solid #554763;border-radius:8px;background:#171421;color:#fff;padding:6px}
+.audio-studio-toolbar button,.audio-studio-order button,.audio-studio-panel>button{min-height:36px;border:1px solid #675478;border-radius:9px;background:#332740;color:#f1e5ff;padding:8px 11px;font-size:.75rem;font-weight:750}
+.audio-studio-toolbar input{accent-color:#c6a0f6}
+.audio-studio-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 0;border-top:1px solid #42364c;border-bottom:1px solid #42364c}
+.audio-studio-effects label{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:.75rem;color:#d6c9e4}
+.audio-studio-effects input{grid-column:1/-1;width:100%;accent-color:#c6a0f6}
+.audio-studio-effects output{color:#fff;font-variant-numeric:tabular-nums}
+.audio-studio-order select{min-width:130px}.audio-studio-order div{display:flex;gap:6px}
+.audio-studio-panel button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.audio-studio-effects{grid-template-columns:1fr}.audio-studio-toolbar{align-items:flex-start}}
