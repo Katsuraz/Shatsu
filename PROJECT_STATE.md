@@ -346,3 +346,5 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - R2-A model work now includes transactional writes (failed localStorage writes leave the in-memory collection unchanged), playlist ordering and song ordering, plus a Merge import mode alongside Replace.
 - R2-B/C UI work now includes collection search, provider filtering, validated artwork display, accessible playlist action/restore dialogs, playlist and song move controls, and storage-event refresh across same-origin tabs.
 - Browser prompt/confirm calls have been removed from the Library UI. R2 T006–T010 are complete; T011–T012 remain open pending consolidated verification and any missing UI coverage.
+
+- Added collection filter logic with tests for title/artist search and provider filtering; added tests for unique playlist IDs and cross-tab reload. R2 T006–T010 remain complete. T011 remains open for the remaining acceptance coverage, and T012 stays deferred until the consolidated verification pass.
