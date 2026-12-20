@@ -34,5 +34,5 @@
 
 ## Verification
 - [x] T023 Complete source, privacy, security and accessibility review.
-- [ ] T024 Run consolidated syntax checks and automated tests.
+- [x] T024 Run consolidated syntax checks and automated tests.
 - [ ] T025 Record exact CI evidence and defer desktop/Android runtime checks to R6 consolidated QA.
