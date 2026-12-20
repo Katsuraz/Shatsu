@@ -371,3 +371,16 @@ This is a planning baseline, not a claim that each workstream is fully specified
 
 
 - R2 final CI checkpoint: Shatsu CI run **50678627914** passed for code commit `87ed567ca8aff627127567c0342d5eb75def5737`, including the added restore-failure acceptance tests. R2 T001–T012 are now complete at the implementation/CI level. Desktop and Android UI/runtime QA is still outstanding and remains part of R6 consolidated QA.
+
+
+## R3 implementation batch 1 — 2026-12-21
+
+- Added `public/room-recovery.js` with HTTP failure classification and a serialized authenticated resume controller.
+- Browser API errors now retain HTTP status codes so recovery can distinguish invalid sessions (401), missing/expired rooms (404), temporary transport/server failures and other permanent errors.
+- SSE transport errors and presence heartbeat failures now trigger the shared recovery controller. Recovery uses the existing room token and `POST /resume`, applies the authoritative snapshot, refreshes server clock offset and reconnects SSE.
+- Recovery requests are deduplicated. A generation guard discards stale responses after leave/rejoin; room mutations are not replayed.
+- A temporary failure while restoring a saved session no longer deletes the saved token. Invalid/expired saved sessions are cleared.
+- Leaving stops recovery and existing room timers. Recovered snapshots pass through the normal state reconciliation path, which forces provider player synchronization from the latest room timeline.
+- Added `tests/room-recovery.test.js` for failure classification, serialized requests, authoritative snapshot application, stale response cancellation and terminal room/session failures. Existing `tests/rooms.test.js` continues to cover authenticated SSE and host/guest permissions.
+- R3 T004–T009 are implemented. R3 T010 consolidated CI, T011 desktop/Android runtime smoke tests and T012 evidence update remain open.
+- Known limitation: temporary recovery is retriggered by EventSource reconnect errors and the 15-second heartbeat; this batch does not add a separate exponential retry timer. Rooms remain in-memory and are still lost on server restart. Browser/Android runtime behavior has not yet been tested.
