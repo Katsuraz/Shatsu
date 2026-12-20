@@ -2,7 +2,7 @@
 
 **Feature:** `001-sound-asset-pipeline`  
 **Review type:** Cross-artifact consistency review  
-**Result:** Ready for implementation after the two open technical selections below are resolved during implementation design review.
+**Result:** Ready for implementation. The format and initial budgets have now been resolved; Android WebView runtime validation remains a release gate.
 
 ## Traceability
 
@@ -26,10 +26,13 @@
 5. **Resource cleanup is represented.** Plan and tasks include media-element lifecycle and bounded voice tracking in addition to the existing oscillator cleanup.
 6. **Runtime evidence is not overstated.** Browser and Android testing is deferred to the consolidated QA phase.
 
-## Open technical selections
+## Resolved technical selections
 
-- **Encoding/format:** choose after checking target browser and Android WebView support. Do not assume a codec based only on desktop support.
-- **Budgets:** the plan proposes 128 KiB per asset and a 500 ms target as initial engineering limits; confirm against real assets and mobile download constraints before locking them into validation.
+- **Encoding/format:** RIFF/WAVE, uncompressed PCM, mono, 16-bit, 22.05 kHz.
+- **Budgets:** maximum 128 KiB and 500 ms per cue.
+- **Playback:** decode complete allowlisted same-origin files with `decodeAudioData()`, cache `AudioBuffer` objects, and create a fresh `AudioBufferSourceNode` for each play.
+- **Pitch:** use `playbackRate`; this changes duration/speed as well as pitch.
+- **Evidence:** MDN documents `decodeAudioData()` and `AudioBufferSourceNode` as widely available Web Audio APIs, and documents `playbackRate` behavior. Android WebView runtime support still needs direct validation.
 
 ## Implementation guardrails
 
@@ -41,4 +44,4 @@
 
 ## Gate decision
 
-**Proceed to implementation planning/design review:** yes, with format and final size/duration budgets treated as explicit pre-merge decisions. This analysis validates artifact consistency only; it does not mean the feature is implemented or tested.
+**Proceed to implementation:** yes. This analysis validates artifact consistency and selected design only; it does not mean the feature is implemented or tested.
