@@ -10,7 +10,7 @@ const formatTime = ms => {
     : seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 };
 
-export function initMusicTimelineUI({ getEvents = () => [], onChange = () => {} } = {}) {
+export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable = () => true, onChange = () => {} } = {}) {
   const root = get('timeline-panel');
   if (!root) return;
   const list = get('timeline-list');
@@ -59,9 +59,11 @@ export function initMusicTimelineUI({ getEvents = () => [], onChange = () => {} 
     list.replaceChildren();
     exportButton.disabled = all.length === 0;
     clearButton.disabled = all.length === 0;
-    status.textContent = all.length
-      ? `${all.length} confirmed play session${all.length === 1 ? '' : 's'} saved on this device. Selections and queued songs are not counted.`
-      : 'No confirmed plays yet. Start listening and your history will appear here.';
+    status.textContent = !getStorageAvailable()
+      ? 'Local storage is unavailable. History will remain only until this page closes.'
+      : all.length
+        ? `${all.length} confirmed play session${all.length === 1 ? '' : 's'} saved on this device. Selections and queued songs are not counted.`
+        : 'No confirmed plays yet. Start listening and your history will appear here.';
     if (!selected.length) {
       const empty = document.createElement('p'); empty.className = 'timeline-empty';
       empty.textContent = all.length ? 'No plays match these filters.' : 'Your Music Timeline is empty.';
