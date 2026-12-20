@@ -23,7 +23,7 @@
 - [x] T014 Add local-file validation and explicit object URL/audio graph lifecycle management.
 - [x] T015 Implement isolated local-file Web Audio graph with gain, 3-band EQ, compressor and limiter.
 - [x] T016 Add bounded/versioned local preset settings and effect bypass/reorder model.
-- [ ] T017 Add original/processed A-B comparison.
+- [x] T017 Add original/processed A-B comparison.
 - [x] T018 Add export capability detection and truthful output-format reporting.
 - [x] T019 Add settings, parameter bounds, validation and lifecycle tests.
 
