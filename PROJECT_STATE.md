@@ -328,3 +328,7 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Wired room entry/leave to Listen/Home, added responsive navigation and a compact persistent player on secondary destinations, and added Android Back priority: close open dialog, return to Listen, then confirm leaving the room.
 - Android Back confirmation uses a narrow no-argument native bridge; Home delegates to normal WebView/activity Back.
 - R1 T006–T010 are marked complete. T011–T012 remain open. No tests, Android build, browser runtime QA or release build were run.
+
+- Follow-up R1 refinement: route state is exposed as a body data attribute for responsive layout; secondary destinations use a compact persistent player on desktop and mobile. Added explicit focus targets for Listen and Room.
+- Static source inspection found no duplicate HTML IDs, all five navigation controls are present, and route panels are wired for Discover, Library, Room and Settings.
+- R1 implementation is still not runtime-verified. Navigation unit tests have been added but have not been executed. Android source changes have not been compiled.
