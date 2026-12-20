@@ -560,3 +560,11 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Clearing all history or removing the currently playing track suppresses that active session until it ends or the track changes, preventing the same current play from immediately repopulating deleted history.
 - Spotify now emits an explicit ended observation when its matching local track reaches the end while not playing.
 - Added regression coverage for active-session deletion and provider replay behavior. Latest CI runs for these newest changes are pending; previous exact code head 55b825 passed before these R6 refinements.
+
+
+## 25. R6 performance and Timeline safeguards
+
+- Music Timeline now renders 50 history sessions at a time with a Load older plays control, while retaining up to 1,000 sessions locally.
+- Active playback progress is persisted at most every 10 seconds, with immediate writes on first qualification, pause/end/finalization and user changes. The Timeline UI is not re-rendered on every playback tick.
+- Added reset of the clear-history dialog result before each open to prevent stale confirmation state.
+- Source-level responsive/performance review is complete (R6 T009); real-device profiling remains part of the consolidated R6 runtime pass.
