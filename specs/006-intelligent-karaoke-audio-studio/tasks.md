@@ -8,7 +8,7 @@
 
 ## Karaoke core
 - [x] T005 Implement safe LRC and plain-text parsing with size and timestamp validation.
-- [ ] T006 Implement stable provider-ID matching, fallback title/artist matching and confidence labels.
+- [x] T006 Implement stable provider-ID matching, fallback title/artist matching and confidence labels.
 - [ ] T007 Implement active-line mapping from authoritative room timeline, seek, pause, resume and manual offset.
 - [ ] T008 Add lyrics adapter contract, attribution metadata and no-source/unavailable states.
 - [ ] T009 Add parser, matcher and timeline unit tests.
