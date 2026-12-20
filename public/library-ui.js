@@ -169,7 +169,8 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     const playlist = library.data.playlists.find(p => p.id === activePlaylistId);
     if (!playlist) {
       activePlaylistId = null;
-      const playlists = library.data.playlists.filter(p => p.name.toLowerCase().includes(searchQuery));
+      const playlists = library.data.playlists.filter(p => p.name.toLowerCase().includes(searchQuery)
+        && (providerFilter === 'all' || p.songs.some(matchesSong)));
       status(playlists.length + ' saved playlists · stored on this phone');
       if (!playlists.length) content.append(elt('p', searchQuery ? 'No playlists match this search.' : 'Tap Create playlist to start.', 'empty-list'));
       for (const p of playlists) {
@@ -280,7 +281,6 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
       if (!decoded || ![1, 2].includes(decoded.version)) throw new Error('Unsupported library backup version.');
       const preview = normalizeLibrary(decoded);
       const sourceFavorites = Array.isArray(decoded.favorites) ? decoded.favorites.length : 0;
-      const sourcePlaylists = Array.isArray(decoded.playlists) ? decoded.playlists.length : 0;
       const sourceSongs = Array.isArray(decoded.playlists)
         ? decoded.playlists.reduce((sum, playlist) => sum + (Array.isArray(playlist?.songs) ? playlist.songs.length : 0), 0) : 0;
       const acceptedSongs = preview.playlists.reduce((sum, playlist) => sum + playlist.songs.length, 0);
