@@ -38,7 +38,7 @@ export class RoomRecoveryController {
       try {
         const snapshot = await this.resume();
         if (!this.active || generation !== this.generation) return false;
-        this.onState(snapshot);
+        await this.onState(snapshot);
         this.onStatus('connected');
         return true;
       } catch (error) {
