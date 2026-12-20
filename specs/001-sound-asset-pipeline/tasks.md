@@ -1,6 +1,6 @@
 # Tasks: Sound Studio Asset Pipeline
 
-**Status:** Ready for implementation. Format and budget decisions are resolved; Android WebView runtime validation remains a release gate.
+**Status:** Implementation in progress; automated/runtime verification remains open. Format and budget decisions are resolved; Android WebView runtime validation remains a release gate.
 
 ## 1. Catalog and manifest
 - [x] T001 Define a source-neutral descriptor for every existing cue while preserving stable IDs/categories.
@@ -9,7 +9,7 @@
 - [x] T004 Keep the initial shipped manifest empty or synthesis-only until original/verified assets are ready.
 
 ## Implementation notes
-- T001–T004 implemented on the Spec Kit adoption branch: every catalog cue now declares a source-neutral `synth` descriptor; a strict manifest validator enforces known cue IDs, unique entries, safe `sounds/` paths, WAV/PCM metadata, size/duration budgets, and approved provenance. The initial manifest is intentionally empty, so existing synthesized playback remains the only active source.
+- T001–T004 implemented on the Spec Kit adoption branch: every catalog cue now declares a source-neutral `synth` descriptor; a strict manifest validator enforces known cue IDs, unique entries, safe `sounds/` paths, WAV/PCM metadata, size/duration budgets, and approved provenance. The initial manifest is intentionally empty, so existing synthesized playback remains the only active source. A formal JSON Schema is also stored at `specs/001-sound-asset-pipeline/asset-manifest.schema.json`.
 - Automated validator tests were added; execution is pending a GitHub Actions run or local test environment.
 
 ## 2. Playback service
@@ -31,7 +31,7 @@
 
 ## 4. Review and convergence
 - [ ] T014 Review provider boundary, settings compatibility, accessibility, privacy, performance, licensing, and browser lifecycle.
-- [ ] T015 Update `docs/SOUND_STUDIO.md` and `PROJECT_STATE.md` with actual behavior and evidence.
+- [x] T015 Update `docs/SOUND_STUDIO.md` and `PROJECT_STATE.md` with actual behavior and evidence.
 - [ ] T016 Run Spec Kit convergence and resolve every remaining acceptance gap; confirm Android WebView decode/playback during consolidated QA.
 - [ ] T017 Prepare one consolidated test build only after all planned features are integrated and static/automated verification passes.
 
