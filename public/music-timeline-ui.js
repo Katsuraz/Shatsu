@@ -59,6 +59,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
       && event.playedAt >= cutoff).sort((a, b) => b.playedAt - a.playedAt);
     renderInsights(all.filter(event => provider.value === 'all' || event.provider === provider.value));
     list.replaceChildren();
+    loadMore.hidden = true;
     exportButton.disabled = all.length === 0;
     clearButton.disabled = all.length === 0;
     status.textContent = !getStorageAvailable()
