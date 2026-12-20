@@ -33,6 +33,13 @@ export function cleanTrack(input) {
     ...(cleanArtwork(input.image) ? { image: cleanArtwork(input.image) } : {})
   };
 }
+export function filterTracks(input, { query = '', provider = 'all' } = {}) {
+  const needle = String(query || '').trim().toLowerCase();
+  const selectedProvider = ['all', 'youtube', 'audius', 'spotify'].includes(provider) ? provider : 'all';
+  return (Array.isArray(input) ? input : []).map(cleanTrack).filter(Boolean).filter(track =>
+    (selectedProvider === 'all' || track.provider === selectedProvider)
+    && (!needle || (track.title + ' ' + track.artist).toLowerCase().includes(needle)));
+}
 export function trackKey(track) {
   const t = cleanTrack(track);
   return t ? t.provider + ':' + (t.videoId || t.trackId) : '';
