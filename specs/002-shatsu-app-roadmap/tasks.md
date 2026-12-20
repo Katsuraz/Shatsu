@@ -10,9 +10,9 @@
 - [ ] T007 Complete browser, Android and two-listener runtime audit.
 
 ## R1 — App shell and navigation
-- [ ] T008 Define navigation information architecture and user journeys.
-- [ ] T009 Map existing screens, DOM ownership and deep-link behavior.
-- [ ] T010 Specify responsive shell, route state, Android back behavior and accessibility.
+- [x] T008 Define navigation information architecture and user journeys.
+- [x] T009 Map existing screens, DOM ownership and deep-link behavior.
+- [x] T010 Specify responsive shell, route state, Android back behavior and accessibility.
 - [ ] T011 Implement shared shell only after R1 spec and architecture review.
 
 ## R2 — Personal library and Music Timeline
