@@ -45,12 +45,17 @@ let serverOffset = 0, updateInterval = null, presenceInterval = null, clockInter
 let isDragging = false, toastTimeout = null, applying = false;
 const karaoke = initKaraokeUI({ getPlayback: () => state?.playback || null, getServerOffset: () => serverOffset });
 let musicTimelineEvents = loadTimeline();
+let lastTimelinePersistAt = 0;
 let musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
 const playbackObserver = new PlaybackObserver({
   onQualified: event => {
     const existed = musicTimelineEvents.some(item => item.id === event.id);
     musicTimelineEvents = upsertTimelineEvent(musicTimelineEvents, event);
-    musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
+    const persistNow = event.newlyQualified || event.finalized || Date.now() - lastTimelinePersistAt >= 10000;
+    if (persistNow) {
+      musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
+      lastTimelinePersistAt = Date.now();
+    }
     if (!existed || event.finalized) window.dispatchEvent(new Event('shatsu:timelinechange'));
   }
 });
@@ -71,6 +76,7 @@ timelineUI = initMusicTimelineUI({
     }
     musicTimelineEvents = next;
     musicTimelineStorageAvailable = options.clear ? clearTimeline() : saveTimeline(next);
+    lastTimelinePersistAt = Date.now();
     window.dispatchEvent(new Event('shatsu:timelinechange'));
   }
 });
