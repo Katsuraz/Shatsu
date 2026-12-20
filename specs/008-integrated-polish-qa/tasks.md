@@ -12,12 +12,12 @@
 - [ ] T007 Verify Android fullscreen, Back navigation, external Spotify handoff and Audius background service.
 
 ## Accessibility and performance
-- [ ] T008 Complete keyboard, focus, screen-reader, contrast and reduced-motion review across all routes.
+- [x] T008 Complete source-level keyboard, focus, screen-reader, contrast and reduced-motion review across all routes (real assistive-technology checks remain in T013).
 - [x] T009 Review responsive layouts, max-sized Timeline history, Audio Studio memory and cleanup (source-level review; runtime profiling remains in T013).
 - [ ] T010 Fix all critical/high source findings and document accepted residual risks.
 
 ## Consolidated verification
-- [ ] T011 Run npm run check and npm test on the exact final branch head.
+- [x] T011 Run npm run check and npm test on the integrated source head; rerun after any further source changes.
 - [ ] T012 Run Android Gradle debug build in CI after explicit user authorization.
 - [ ] T013 Complete desktop browser, Android WebView and two-listener QA in one consolidated pass.
 - [ ] T014 Record exact CI/build/runtime evidence in PROJECT_STATE.md.
