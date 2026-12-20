@@ -7,7 +7,7 @@
 - [x] T004 Define collection search, playlist editing and accessibility requirements.
 
 ## Implementation
-- [ ] T005 Add v1-to-v2 migration and safe optional artwork metadata.
+- [x] T005 Add v1-to-v2 migration and safe optional artwork metadata.
 - [ ] T006 Add playlist and track reorder operations with model tests.
 - [ ] T007 Add collection search and provider filters.
 - [ ] T008 Replace browser prompt/confirm library flows with accessible in-app dialogs.
