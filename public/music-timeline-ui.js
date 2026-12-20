@@ -87,7 +87,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
       remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove ${event.title} from listening history`);
       remove.addEventListener('click', () => {
         const next = removeTimelineTrack(getEvents(), event.provider, event.trackId);
-        onChange(next);
+        onChange(next, { removedTrack: { provider: event.provider, trackId: event.trackId } });
         render();
       });
       row.append(copy, remove);
