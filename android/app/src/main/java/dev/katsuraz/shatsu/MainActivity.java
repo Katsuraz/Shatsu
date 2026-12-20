@@ -591,7 +591,7 @@ public final class MainActivity extends Activity {
             closeFullScreen();
         } else if (browser != null && browser.getVisibility() == View.VISIBLE) {
             browser.evaluateJavascript(
-                "window.dispatchEvent(new Event('shatsu:androidback'))",
+                "window.shatsuHandleBack ? window.shatsuHandleBack() : false",
                 value -> {
                     if ("false".equals(value) && browser != null && browser.canGoBack()) browser.goBack();
                 });
