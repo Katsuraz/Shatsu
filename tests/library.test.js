@@ -215,3 +215,35 @@ test('clearing local storage clears the in-memory library on reload', () => {
   assert.equal(library.reload(), true);
   assert.equal(library.data.favorites.length, 0);
 });
+
+
+test('invalid and unsupported backups leave the existing library unchanged', () => {
+  const library = new MusicLibrary(store());
+  library.toggleFavorite(youtube);
+  const playlistId = library.createPlaylist('Keep me');
+  library.addToPlaylist(playlistId, audius);
+  const before = library.exportJSON();
+  assert.throws(() => library.importJSON(JSON.stringify({ version: 3, favorites: [spotify], playlists: [] })), /Unsupported/);
+  assert.throws(() => library.importJSON(JSON.stringify({ version: 2, favorites: [spotify], playlists: [] }), { mode: 'unknown' }), /Replace or Merge/);
+  assert.equal(library.exportJSON(), before);
+});
+
+test('merge storage failure preserves both existing and imported collections', () => {
+  let failWrites = false;
+  const data = new Map();
+  const storage = {
+    getItem(key) { return data.get(key) || null; },
+    setItem(key, value) {
+      if (failWrites) throw new Error('quota exceeded');
+      data.set(key, value);
+    }
+  };
+  const library = new MusicLibrary(storage);
+  library.toggleFavorite(youtube);
+  const before = library.exportJSON();
+  failWrites = true;
+  assert.throws(() => library.importJSON(JSON.stringify({
+    version: 2, favorites: [spotify], playlists: [{ id: 'incoming', name: 'Incoming', songs: [audius] }]
+  }), { mode: 'merge' }), /could not save/);
+  assert.equal(library.exportJSON(), before);
+});
