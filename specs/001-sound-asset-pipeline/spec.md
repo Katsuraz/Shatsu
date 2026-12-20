@@ -57,7 +57,7 @@ As a maintainer, I want every bundled audio file to have traceable provenance an
 
 ## Non-functional requirements
 
-- Asset files must be small and short enough for responsive UI feedback; exact budgets will be set in the plan after inspecting the current app and target mobile constraints.
+- Asset files must be small and short enough for responsive UI feedback; use mono PCM WAV at 22.05 kHz / 16-bit as the initial required format, with a maximum duration of 500 ms and maximum encoded file size of 128 KiB per cue.
 - Asset loading must not block room entry or provider playback.
 - Audio failure must not prevent chat, room controls, or other app features from working.
 - All user-facing controls and diagnostics remain accessible on narrow mobile screens and by keyboard.
@@ -76,6 +76,14 @@ As a maintainer, I want every bundled audio file to have traceable provenance an
 - Initial file-backed assets, if any, will be original app-owned recordings or assets with verified redistribution permission.
 - The current local settings schema remains compatible; asset source selection is an implementation detail, not a new user preference in this feature.
 - The app's current browser and Android WebView support matrix will be used for final runtime validation.
+
+## Asset format decision
+
+- Initial bundled format: RIFF/WAVE, uncompressed PCM, mono, 16-bit, 22.05 kHz.
+- Per-file limits: 128 KiB maximum and 500 ms maximum duration.
+- Playback path: fetch only allowlisted same-origin asset paths, decode complete file data with Web Audio `decodeAudioData()`, cache decoded buffers in memory, and play via `AudioBufferSourceNode`.
+- Pitch: apply the existing per-cue pitch setting through `AudioBufferSourceNode.playbackRate`. This changes playback speed and duration as well as pitch; do not claim pitch-preserving time stretching.
+- Rationale: PCM WAV avoids lossy encoding and codec variability for very short UI cues; the strict size/duration caps bound download and memory cost. MDN documents `decodeAudioData()` and `AudioBufferSourceNode` as widely available Web Audio APIs, with playback-rate control available for pitch/speed adjustment. Actual Android WebView runtime validation remains required.
 
 ## Success criteria
 
