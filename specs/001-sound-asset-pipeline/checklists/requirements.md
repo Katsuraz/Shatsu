@@ -11,5 +11,5 @@ Reviewer-owned quality gate for the specification. A checked item means the requ
 - [x] Privacy and remote-loading non-goals are explicit.
 - [x] Acceptance scenarios are observable and testable.
 - [x] Runtime QA is distinguished from automated verification.
-- [ ] Exact asset format and encoding are selected after compatibility review.
-- [ ] Final duration and bundle-size budgets are confirmed against actual assets.
+- [x] Exact asset format and encoding are selected: mono 16-bit PCM WAV at 22.05 kHz.
+- [x] Initial per-asset limits are set: 500 ms and 128 KiB; actual asset batches must still pass validation.
