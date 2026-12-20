@@ -76,22 +76,33 @@ export class MusicLibrary {
       }
     } catch { raw = null; }
     this.data = normalizeLibrary(raw || {});
-    if (legacy) this.persist();
+    if (legacy) {
+      try { this.persist(); } catch { /* Keep the readable in-memory copy if migration cannot be written. */ }
+    }
   }
-  persist() {
-    try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
+  persistData(next) {
+    try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(next)); }
     catch { throw new Error('Your device could not save your library. Check available storage.'); }
+    this.data = next;
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('shatsu:librarychange'));
   }
+  commit(mutator) {
+    const next = normalizeLibrary(JSON.parse(JSON.stringify(this.data)));
+    mutator(next);
+    this.persistData(next);
+  }
+  persist() { this.persistData(this.data); }
   isFavorite(track) { return this.data.favorites.some(t => trackKey(t) === trackKey(track)); }
   toggleFavorite(input) {
-    const t = cleanTrack(input);
-    if (!t) throw new Error('Select a valid track first.');
-    const i = this.data.favorites.findIndex(x => trackKey(x) === trackKey(t));
-    if (i >= 0) { this.data.favorites.splice(i, 1); this.persist(); return false; }
+    const track = cleanTrack(input);
+    if (!track) throw new Error('Select a valid track first.');
+    const index = this.data.favorites.findIndex(item => trackKey(item) === trackKey(track));
+    if (index >= 0) {
+      this.commit(next => { next.favorites.splice(index, 1); });
+      return false;
+    }
     if (this.data.favorites.length >= MAX_FAVORITES) throw new Error('Liked Songs limit reached (250).');
-    this.data.favorites.unshift(t);
-    this.persist();
+    this.commit(next => { next.favorites.unshift(track); });
     return true;
   }
   createPlaylist(name) {
@@ -99,15 +110,13 @@ export class MusicLibrary {
     if (!trimmed || trimmed.length > 40) throw new Error('Playlist name must be 1–40 characters.');
     if (this.data.playlists.length >= MAX_PLAYLISTS) throw new Error('Playlist limit reached (20).');
     const id = 'pl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-    this.data.playlists.push({ id, name: trimmed, songs: [] });
-    this.persist();
+    this.commit(next => { next.playlists.push({ id, name: trimmed, songs: [] }); });
     return id;
   }
   deletePlaylist(id) {
     const index = this.data.playlists.findIndex(p => p.id === id);
     if (index < 0) throw new Error('Playlist not found.');
-    this.data.playlists.splice(index, 1);
-    this.persist();
+    this.commit(next => { next.playlists.splice(index, 1); });
   }
   movePlaylist(id, toIndex) {
     const fromIndex = this.data.playlists.findIndex(p => p.id === id);
@@ -115,11 +124,10 @@ export class MusicLibrary {
     if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= this.data.playlists.length)
       throw new Error('Choose a valid playlist position.');
     if (fromIndex === toIndex) return false;
-    const previous = [...this.data.playlists];
-    const [playlist] = this.data.playlists.splice(fromIndex, 1);
-    this.data.playlists.splice(toIndex, 0, playlist);
-    try { this.persist(); }
-    catch (error) { this.data.playlists = previous; throw error; }
+    this.commit(next => {
+      const [playlist] = next.playlists.splice(fromIndex, 1);
+      next.playlists.splice(toIndex, 0, playlist);
+    });
     return true;
   }
   moveInPlaylist(id, input, toIndex) {
@@ -131,47 +139,65 @@ export class MusicLibrary {
     if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= playlist.songs.length)
       throw new Error('Choose a valid song position.');
     if (fromIndex === toIndex) return false;
-    const previous = [...playlist.songs];
-    const [song] = playlist.songs.splice(fromIndex, 1);
-    playlist.songs.splice(toIndex, 0, song);
-    try { this.persist(); }
-    catch (error) { playlist.songs = previous; throw error; }
+    this.commit(next => {
+      const target = next.playlists.find(p => p.id === id);
+      const [song] = target.songs.splice(fromIndex, 1);
+      target.songs.splice(toIndex, 0, song);
+    });
     return true;
   }
   renamePlaylist(id, name) {
-    const p = this.data.playlists.find(p => p.id === id);
     const trimmed = String(name || '').trim();
-    if (!p || !trimmed || trimmed.length > 40) throw new Error('Enter a playlist name (1–40 characters).');
-    p.name = trimmed;
-    this.persist();
+    if (!this.data.playlists.some(p => p.id === id) || !trimmed || trimmed.length > 40)
+      throw new Error('Enter a playlist name (1–40 characters).');
+    this.commit(next => { next.playlists.find(p => p.id === id).name = trimmed; });
   }
   addToPlaylist(id, input) {
-    const playlist = this.data.playlists.find(p => p.id === id);
     const track = cleanTrack(input);
+    const playlist = this.data.playlists.find(p => p.id === id);
     if (!playlist || !track) throw new Error('Playlist or track not found.');
-    if (playlist.songs.some(t => trackKey(t) === trackKey(track))) return false;
+    if (playlist.songs.some(item => trackKey(item) === trackKey(track))) return false;
     if (playlist.songs.length >= MAX_SONGS) throw new Error('Playlist limit reached (200 songs).');
-    playlist.songs.push(track);
-    this.persist();
+    this.commit(next => { next.playlists.find(p => p.id === id).songs.push(track); });
     return true;
   }
   removeFromPlaylist(id, track) {
     const playlist = this.data.playlists.find(p => p.id === id);
     if (!playlist) throw new Error('Playlist not found.');
-    playlist.songs = playlist.songs.filter(t => trackKey(t) !== trackKey(track));
-    this.persist();
+    const key = trackKey(track);
+    this.commit(next => {
+      const target = next.playlists.find(p => p.id === id);
+      target.songs = target.songs.filter(item => trackKey(item) !== key);
+    });
   }
   exportJSON() { return JSON.stringify(this.data, null, 2); }
-  importJSON(raw) {
+  importJSON(raw, { mode = 'replace' } = {}) {
     if (typeof raw !== 'string' || raw.length > 500000) throw new Error('Invalid library backup.');
     let decoded;
     try { decoded = JSON.parse(raw); } catch { throw new Error('Not a valid Shatsu library file.'); }
     if (!decoded || ![1, 2].includes(decoded.version)) throw new Error('Unsupported library backup version.');
-    this.data = normalizeLibrary(decoded);
-    this.persist();
+    const incoming = normalizeLibrary(decoded);
+    if (mode === 'merge') {
+      const merged = normalizeLibrary({
+        version: 2,
+        favorites: [...this.data.favorites, ...incoming.favorites],
+        playlists: [
+          ...this.data.playlists,
+          ...incoming.playlists.map(playlist => ({
+            ...playlist,
+            id: this.data.playlists.some(existing => existing.id === playlist.id)
+              ? 'import-' + (this.data.playlists.length + 1) + '-' + playlist.id : playlist.id
+          }))
+        ]
+      });
+      this.persistData(merged);
+      return { favorites: merged.favorites.length, playlists: merged.playlists.length, mode: 'merge' };
+    }
+    if (mode !== 'replace') throw new Error('Choose Replace or Merge.');
+    this.persistData(incoming);
+    return { favorites: incoming.favorites.length, playlists: incoming.playlists.length, mode: 'replace' };
   }
 }
-
 let singleton;
 export function getLibrary() {
   if (!singleton) singleton = new MusicLibrary(typeof window !== 'undefined' ? window.localStorage : null);
