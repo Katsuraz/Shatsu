@@ -26,8 +26,8 @@ const dom = {
   audiusCard: $('audius-card'), audiusAudio: $('audius-audio'), nativeBackgroundBtn: $('native-background-btn'), nativeBackgroundNote: $('native-background-note'), externalYoutube: $('open-original-youtube')
 };
 let mode = 'create', credentials = null, state = null, events = null;
-let recovery;
-const navigation = createNavigation({ hasRoom: () => Boolean(credentials) });
+let recovery, timelineUI = null;
+const navigation = createNavigation({ hasRoom: () => Boolean(credentials), onRouteChange: route => { if (route === 'timeline') timelineUI?.render(); } });
 let player = null, playerReady = false, youtubeReady = false, playerVideo = null;
 let userEnabledPlayback = false, suppressPlayerEventsUntil = 0;
 let nativeBackground = false;
@@ -48,9 +48,10 @@ let musicTimelineEvents = loadTimeline();
 let musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
 const playbackObserver = new PlaybackObserver({
   onQualified: event => {
+    const existed = musicTimelineEvents.some(item => item.id === event.id);
     musicTimelineEvents = upsertTimelineEvent(musicTimelineEvents, event);
     musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
-    window.dispatchEvent(new Event('shatsu:timelinechange'));
+    if (!existed || event.finalized) window.dispatchEvent(new Event('shatsu:timelinechange'));
   }
 });
 const YT_PLAYING = 1, YT_PAUSED = 2, YT_ENDED = 0;
@@ -58,7 +59,7 @@ const spotify = new SpotifyController(message => showToast(message), snapshot =>
   if (state?.playback?.provider === 'spotify' && state.playback.trackId === snapshot.trackId) playbackObserver.observe(snapshot);
   else playbackObserver.finish();
 });
-initMusicTimelineUI({
+timelineUI = initMusicTimelineUI({
   getEvents: () => musicTimelineEvents,
   getStorageAvailable: () => musicTimelineStorageAvailable,
   onChange: (next, options = {}) => {
