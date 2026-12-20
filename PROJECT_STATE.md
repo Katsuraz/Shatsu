@@ -290,3 +290,12 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - specs/001-sound-asset-pipeline/ is one scoped feature spec only.
 - The Sound Studio implementation does not satisfy the app-wide roadmap.
 - No app build, release, deployment, or merge has been performed as part of this roadmap update.
+
+
+## App-wide audit — R0 security finding and fix
+
+- Repository audit confirmed the current app is a Node HTTP server with an in-memory `RoomStore`, SSE room updates, modular browser UI, provider-specific player controllers, a local browser library, and a native Android WebView plus optional Audius foreground playback service.
+- Found a room privacy issue: the SSE endpoint returned full room snapshots (participants, queue, playback and chat) to anyone who knew the room code, without validating a participant session.
+- Fixed SSE authorization: the server now validates the participant token before sending stream headers; the browser passes its existing session token to EventSource; room integration tests assert anonymous streams receive 401 and authenticated host/guest streams receive 200.
+- Documented the EventSource query-token tradeoff and the requirement to avoid logging query strings for the events endpoint. The server does not log request URLs in its current implementation.
+- This is a source-level change only. Tests and CI have not yet been run for this commit; do not treat it as verified until the CI result is checked.
