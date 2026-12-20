@@ -433,3 +433,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - T005 is marked complete. T009 remains open until track matching and broader timeline tests are implemented.
 - Commits: `f23a870b92ab75274fe53b428bf357e320937e86` (module), `9d08aab5f02d4d7326d86d8321bbbf82a273dd3c` (tests), `0946404c9524676d14e8de4ca16581f15d49c3cf` (syntax check), plus task-state update.
 - CI is the next verification gate; no app build or runtime test has been run.
+
+
+## 12. R4 implementation checkpoint — lyric matching
+
+- Added `public/lyrics-matching.js` with provider + stable track-ID exact matching, normalized title/artist fallback, confidence labels (exact/high/medium/low), and deterministic candidate ranking.
+- Added `tests/lyrics-matching.test.js` for exact IDs, normalization, title-only confidence, fuzzy fallback, tie ordering and cross-provider identity behavior.
+- Added the matcher module to `npm run check`.
+- T006 is marked complete. T007 (room timeline mapping) and T009 (combined parser/matcher/timeline verification) remain open.
+- Commits: `4404bcc180b01787f46767de0fdc36e4f5c61896` (matcher), `ba354498a4fffe8b6b7190842ed01e8c2b7d5431` (tests), `8488d9e440e7160a132cdb0f3c7e42487ecc1df5` (confidence threshold), `46a3ade76143b0bb7878d6c5e2b12a67d8503070` (syntax check), plus task-state update.
+- CI is pending; no browser/Android runtime verification or app build has been performed.
