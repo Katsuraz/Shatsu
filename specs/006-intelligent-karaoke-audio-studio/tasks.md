@@ -17,7 +17,7 @@
 - [x] T010 Add responsive Karaoke panel, full-screen mode and compact mode.
 - [x] T011 Add typography, theme, auto-scroll, reduced-motion and accessibility controls.
 - [x] T012 Integrate Karaoke with room snapshots without changing provider playback or sharing local display settings.
-- [ ] T013 Add malformed/imported lyrics and reconnect regression coverage.
+- [x] T013 Add malformed/imported lyrics and reconnect regression coverage.
 
 ## Audio Studio core
 - [x] T014 Add local-file validation and explicit object URL/audio graph lifecycle management.
@@ -30,7 +30,7 @@
 ## Audio Studio experience
 - [x] T020 Add local import, preview, effect chain, preset and export UI.
 - [x] T021 Add low-memory, unsupported-codec and unsupported-platform fallback states.
-- [ ] T022 Verify provider players are never connected to Audio Studio and no file/lyrics data is sent to room APIs.
+- [x] T022 Verify provider players are never connected to Audio Studio and no file/lyrics data is sent to room APIs.
 
 ## Verification
 - [ ] T023 Complete source, privacy, security and accessibility review.
