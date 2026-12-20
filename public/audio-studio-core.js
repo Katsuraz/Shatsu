@@ -36,8 +36,8 @@ export function validateAudioFile(file, metadata = {}) {
 
 export function normalizeAudioSettings(input) {
   const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
-  const preset = Object.hasOwn(AUDIO_STUDIO_PRESETS, source.preset) ? source.preset : 'Flat';
-  const defaults = AUDIO_STUDIO_PRESETS[preset];
+  const preset = source.preset === 'Custom' ? 'Custom' : Object.hasOwn(AUDIO_STUDIO_PRESETS, source.preset) ? source.preset : 'Flat';
+  const defaults = AUDIO_STUDIO_PRESETS[preset] || AUDIO_STUDIO_PRESETS.Flat;
   return {
     version: 1,
     preset,
@@ -68,8 +68,6 @@ export function saveAudioSettings(settings, storage = globalThis.localStorage) {
 
 export function detectAudioExportSupport(scope = globalThis) {
   const supported = [];
-  if (scope.MediaRecorder?.isTypeSupported?.('audio/webm;codecs=opus')) supported.push('audio/webm;codecs=opus');
-  if (scope.MediaRecorder?.isTypeSupported?.('audio/mp4')) supported.push('audio/mp4');
   if (scope.OfflineAudioContext || scope.webkitOfflineAudioContext) supported.push('audio/wav');
   return { supported, fallback: scope.OfflineAudioContext || scope.webkitOfflineAudioContext ? null : 'none', note: 'Only listed formats are available for this device.' };
 }
