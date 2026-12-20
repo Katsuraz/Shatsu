@@ -26,7 +26,7 @@ export class PlaybackObserver {
         title: String(snapshot.title || 'Unknown track').slice(0, 120),
         artist: String(snapshot.artist || 'Unknown artist').slice(0, 120),
         artwork: String(snapshot.artwork || '').slice(0, 2048),
-        playedAt: now, listenedMs: 0, qualified: false,
+        playedAt: now, listenedMs: 0, qualified: false, finalized: false,
         lastPosition: null, lastObservedAt: null,
         id: `${key}:${now}:${++this.sequence}`
       };
@@ -36,15 +36,17 @@ export class PlaybackObserver {
     session.artist = String(snapshot.artist || session.artist).slice(0, 120);
     session.artwork = String(snapshot.artwork || session.artwork).slice(0, 2048);
     if (!isAdvancingCandidate) {
-      if (session.qualified && session.lastPosition !== null) {
+      if (session.qualified && session.lastPosition !== null && !session.finalized) {
         this.onQualified({ id: session.id, provider: session.provider, trackId: session.trackId,
           title: session.title, artist: session.artist, artwork: session.artwork,
           playedAt: session.playedAt, listenedMs: Math.floor(session.listenedMs), finalized: true });
+        session.finalized = true;
       }
       session.lastPosition = null;
       session.lastObservedAt = now;
       return this.snapshot();
     }
+    session.finalized = false;
     if (session.lastPosition !== null && session.lastObservedAt !== null) {
       const elapsed = Math.max(0, Math.min(15000, now - session.lastObservedAt));
       const positionDelta = (snapshot.positionSeconds - session.lastPosition) * 1000;
@@ -76,7 +78,7 @@ export class PlaybackObserver {
 
   finish() {
     const finished = this.snapshot();
-    if (finished?.qualified) this.onQualified({ ...finished, finalized: true });
+    if (finished?.qualified && !this.session.finalized) this.onQualified({ ...finished, finalized: true });
     this.session = null;
     return finished;
   }
