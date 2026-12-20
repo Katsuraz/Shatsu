@@ -187,3 +187,17 @@ test('library normalization makes duplicate or invalid playlist IDs unique', () 
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids[0], 'same');
 });
+
+test('library reloads versioned data written by another local tab', () => {
+  const data = new Map();
+  const storage = {
+    getItem(key) { return data.get(key) || null; },
+    setItem(key, value) { data.set(key, value); }
+  };
+  const first = new MusicLibrary(storage);
+  const second = new MusicLibrary(storage);
+  second.toggleFavorite(spotify);
+  assert.equal(first.data.favorites.length, 0);
+  assert.equal(first.reload(), true);
+  assert.equal(first.data.favorites[0].trackId, spotify.trackId);
+});
