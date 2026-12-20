@@ -299,3 +299,13 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Fixed SSE authorization: the server now validates the participant token before sending stream headers; the browser passes its existing session token to EventSource; room integration tests assert anonymous streams receive 401 and authenticated host/guest streams receive 200.
 - Documented the EventSource query-token tradeoff and the requirement to avoid logging query strings for the events endpoint. The server does not log request URLs in its current implementation.
 - This is a source-level change only. Tests and CI have not yet been run for this commit; do not treat it as verified until the CI result is checked.
+
+
+## R0 app-wide repository audit checkpoint
+
+- Added `specs/002-shatsu-app-roadmap/audit.md`, `plan.md`, `tasks.md`, and `checklists/r0-audit.md` with source-backed architecture, existing feature inventory, dependencies, and open verification gates.
+- Confirmed the current app is a vanilla-JS single-page web UI plus Node HTTP server, in-memory room store, SSE, provider-specific browser playback, localStorage library, and native Android WebView/Audius foreground service.
+- Important corrections to the roadmap baseline: personal library already includes Liked Songs, playlists and JSON import/export but is device-local; current recent-track list is not a trustworthy listening timeline because selection/queue activity can add entries; no distinct Audio Studio or Intelligent Karaoke feature module was found in the current source tree.
+- Found and fixed unauthenticated room SSE snapshot access. Anonymous event-stream requests now fail authorization; authenticated host/guest clients pass their existing session token. The integration test was updated.
+- Open technical risks include volatile single-process room state, no visible action/search rate limiter, host departure/transfer semantics, provider/device playback differences, and Android runtime QA.
+- Current exact-head CI for the SSE correction has not been found yet. R0 is source-audited, not runtime-verified. No app build or deployment was performed.
