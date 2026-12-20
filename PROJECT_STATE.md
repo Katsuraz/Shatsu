@@ -384,3 +384,13 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Added `tests/room-recovery.test.js` for failure classification, serialized requests, authoritative snapshot application, stale response cancellation and terminal room/session failures. Existing `tests/rooms.test.js` continues to cover authenticated SSE and host/guest permissions.
 - R3 T004–T009 are implemented. R3 T010 consolidated CI, T011 desktop/Android runtime smoke tests and T012 evidence update remain open.
 - Known limitation: temporary recovery is retriggered by EventSource reconnect errors and the 15-second heartbeat; this batch does not add a separate exponential retry timer. Rooms remain in-memory and are still lost on server restart. Browser/Android runtime behavior has not yet been tested.
+
+
+## R3 implementation batch 2 — 2026-12-21
+
+- Added controller-owned automatic retries for temporary room resume failures. Retry delays back off from 1s to 30s and remain capped at 30s while the room session is active.
+- A successful authoritative snapshot resets the backoff. A manual recovery attempt replaces any pending scheduled retry; leaving the room cancels the timer and invalidates in-flight responses.
+- HTTP 401/404 remain terminal and do not retry. Other permanent 4xx failures remain visible as unavailable without automatic retry. No room mutation is replayed.
+- Added deterministic tests for retry progression, success reset, manual retry replacement and cancellation on leave.
+- The preceding R3 batch CI run **50680688170** completed successfully for commit `2979f961fc9b373b68f4d86e55b9d1330bdbc376`. This confirms the pre-backoff R3 implementation and tests only; the new batch still needs its own CI run.
+- Desktop and Android WebView runtime smoke tests remain unperformed. No app build or deployment was created.
