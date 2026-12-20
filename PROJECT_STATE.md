@@ -454,3 +454,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - T007 is marked complete at the controller/model level. UI rendering and wiring to live room events remain T010/T012; automated parser/matcher/timeline suite consolidation remains T009.
 - Commits: `71c2128687df3ee519f07a3d711bee6d8c755428` (timeline), `d75089785c12561830d6fa2e3c355be1e9a19a76` (tests), plus package/task/state updates.
 - CI is pending; no browser/Android runtime verification or app build has been performed.
+
+
+## 14. R4 implementation checkpoint — lyrics source contract
+
+- Added `public/lyrics-source.js`: provider-neutral normalized source result, explicit available/instrumental/not-found/unavailable/error states, safe attribution and HTTPS terms URL fields, bounded text normalization and confidence labels.
+- Added `tests/lyrics-source.test.js` for normalization, invalid document shapes, unsafe URLs, distinct fallback states and untrusted text handling.
+- Added the module to `npm run check`.
+- T008 and T009 are marked complete: parser, matcher, timeline and source-contract automated tests now exist. T009 is test coverage added, not a claim that consolidated CI has passed.
+- Commits: `26dfdfc2ad5d9cefa1dbc7540ef71b6ba8b686f9` (source contract), `ae0179fadc006d65a42da18b66a9510877d0e9b6` (tests), plus package/task/state updates.
+- Remote lyrics provider remains disabled pending rights review. No UI integration, browser runtime test, Android runtime test or app build has been performed.
