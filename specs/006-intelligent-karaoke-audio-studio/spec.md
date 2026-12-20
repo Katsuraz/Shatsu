@@ -103,6 +103,8 @@ Audio Studio is a personal workspace for audio the user owns or explicitly selec
 
 ### Audio Studio
 - Only user-selected local files enter the Audio Studio audio graph.
+- Initial import guardrails are 20 MiB compressed size, 120 seconds maximum duration, 1–2 channels, one loaded source file, and a 48 MiB decoded Float32 PCM budget. Reject files that exceed any limit before retaining a long-lived graph; device QA may lower these limits.
+- Original/processed A-B comparison must not require retaining two full decoded buffers; use a single source and switch/bypass the processing graph where practical.
 - Import validation, effect parameter bounds, bypass, A-B comparison and cleanup are tested.
 - Provider playback continues to use its existing official player path and cannot be routed through Audio Studio.
 - Export reports the actual resulting format and handles unsupported encoders clearly.
@@ -115,9 +117,11 @@ Audio Studio is a personal workspace for audio the user owns or explicitly selec
 - CI passes npm run check and npm test.
 - No consolidated app build is produced until R4 integration and the remaining app roadmap are ready for the planned QA pass.
 
-## Open decisions before implementation
-1. Which remote lyrics provider, if any, has acceptable current licensing and terms for Shatsu's intended use?
-2. What maximum local audio file size and duration can be supported on low-memory Android devices?
-3. Which browser export codecs are supported by the target desktop and Android WebView versions?
-4. Is waveform rendering required for the first Audio Studio release, or is a level meter sufficient?
-5. Should Audio Studio support multiple saved projects or only one temporary project per device in the first release?
+## Decisions and remaining implementation gates
+1. **Remote lyrics:** no remote provider approved. Local LRC/TXT import is the first-release baseline. Revisit LRCLIB only after a rights basis is established; review Musixmatch's current commercial/display terms before considering an integration.
+2. **Audio limits:** initial guardrails are 20 MiB compressed input, 120 seconds, 1–2 channels, one loaded file, and 48 MiB decoded Float32 PCM. R6 device QA may lower these limits.
+3. **Export codecs:** unresolved until runtime feature detection and desktop/Android WebView QA. A correctly labeled local PCM/WAV export may be implemented as a fallback; compressed export is optional.
+4. **Visualization:** a lightweight level meter is sufficient for the first release. Waveform rendering is deferred to avoid extra decode/canvas memory and CPU cost.
+5. **Project model:** one temporary active project per device for the first release; presets/settings are saved locally, but source audio bytes are not persisted.
+
+These decisions finalize the R4 acceptance baseline. Implementation still depends on runtime capability checks, and no app build is authorized until the roadmap's consolidated QA stage.
