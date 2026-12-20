@@ -394,3 +394,19 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Added deterministic tests for retry progression, success reset, manual retry replacement and cancellation on leave.
 - The preceding R3 batch CI run **50680688170** completed successfully for commit `2979f961fc9b373b68f4d86e55b9d1330bdbc376`. This confirms the pre-backoff R3 implementation and tests only; the new batch still needs its own CI run.
 - Desktop and Android WebView runtime smoke tests remain unperformed. No app build or deployment was created.
+
+
+## R3 retry verification — 2026-12-21
+
+- R3 automatic retry implementation and deterministic tests passed Shatsu CI run 50681220979 (run #329) for commit 0fe06acbc7d988c492148c6307debd55a4a4feb8.
+- The following project-state documentation commit passed Shatsu CI run 50681226138 (run #330) for commit 4d797508e2f0dbd4e12873fd164a0f56172f9dda.
+- R3 T010 automated verification is complete. T011 desktop/Android WebView offline and restart smoke tests remain deferred to R6 consolidated runtime QA. T012 evidence is recorded here.
+- No app build, deployment or merge was performed.
+
+## R4 — Intelligent Karaoke and Audio Studio specification
+
+- Added the R4 product specification, implementation plan and task list under specs/006-intelligent-karaoke-audio-studio/.
+- Karaoke is defined as a lyrics display/synchronization feature driven by the authoritative room timeline. Timed lyrics, untimed lyrics, unavailable lyrics and confidence of track matching are distinct states. Local LRC/TXT import is the initial source path; remote lyrics services are blocked on terms/licensing review.
+- Audio Studio is explicitly separate from the existing local UI Sound Studio. It is scoped to user-selected local audio files and an isolated Web Audio processing graph; it must never connect to YouTube, Spotify or Audius provider playback.
+- The initial Audio Studio effect scope is gain, 3-band EQ, compressor and limiter, with local presets, A-B comparison and capability-gated export. File limits and codecs require platform review before implementation.
+- No runtime code, remote lyrics integration, audio assets, app build or deployment was added in this specification batch. R4 implementation remains gated on lyrics-source and low-memory platform review.
