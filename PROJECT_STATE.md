@@ -586,3 +586,12 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - HTTP 429 responses include Retry-After: 10. Added deterministic RoomStore tests and HTTP response-header coverage. This does not solve unauthenticated room-create/join or catalog-search floods; those remain a documented proxy-aware rate-limit risk.
 - Android file chooser now uses WebChromeClient.FileChooserParams.createIntent() and the matching static parseResult() API, filters by the HTML input's accept types, verifies the page's exact scheme/host/effective port, accepts only content:// results and checks that each selected URI can be opened before passing it to WebView.
 - Node CI passed for the participant rate-limit implementation and HTTP 429 header test. The newest Android content-URI source-contract run is still in progress; no Android Gradle build has been run.
+
+
+## 28. R6 latest exact-head CI result
+
+- Latest successful branch-head workflow: [50685014270](https://github.com/Katsuraz/Shatsu/actions/runs/50685014270)
+- Tested commit: 72770f676672c3fe968fcffcd9922461f0c3628f
+- Both `npm run check` and `npm test` passed. This includes the Android file-picker source contract, R5 playback/history tests, server action rate-limit tests and the HTTP Retry-After assertion.
+- The tested commit includes the Android readable-content-URI guard and all current source/test changes. Subsequent updates, if any, must trigger another exact-head run.
+- R6 T011 is complete. Android Gradle compilation and manual desktop/Android/two-listener verification remain open.
