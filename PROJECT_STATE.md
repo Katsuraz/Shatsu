@@ -336,3 +336,9 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Added DOM-level navigation tests for active panel visibility, aria-current selection, route announcements, focus on explicit navigation and no focus stealing on browser history restoration. T011 is complete; T012 remains deferred to the consolidated verification pass.
 
 - R1 verification: GitHub Actions `Shatsu CI` completed successfully for code-and-test commit `0c4850f460834907b1e1f69f248fc2c7bf58247d`. Subsequent commits in this checkpoint only updated task/state documentation. R1 T001–T012 are complete. This was CI verification only; no Android APK or release build was produced, and browser/Android manual runtime QA remains part of consolidated QA.
+
+## R2 — Personal Library
+- Added the R2 personal library spec, plan and task list after auditing the current local collection model and UI.
+- Began R2-A: library records/backups now normalize to schema v2, migrate existing `shatsu.library.v1` storage without discarding data, and continue accepting v1 backup imports.
+- Added strict optional artwork URL validation for HTTPS `i.ytimg.com` and `i.scdn.co` hosts; unsupported image URLs are dropped while valid track identity and text metadata remain.
+- Added migration and artwork validation tests. R2 T005 is complete; T006–T012 remain open. No manual tests or app build were run.
