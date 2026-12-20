@@ -1,4 +1,4 @@
-import { getLibrary, cleanTrack, trackKey, normalizeLibrary } from './library.js';
+import { getLibrary, cleanTrack, trackKey, normalizeLibrary, filterTracks } from './library.js';
 
 const $ = id => document.getElementById(id);
 function elt(tag, text, klass) {
@@ -110,9 +110,7 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     openAction({ kind: 'add', title: 'Add to playlist', message: 'Choose where to save this song.', song, submit: 'Add song' });
   }
   function matchesSong(song) {
-    const query = searchQuery.toLowerCase();
-    return (providerFilter === 'all' || song.provider === providerFilter)
-      && (!query || (song.title + ' ' + song.artist).toLowerCase().includes(query));
+    return filterTracks([song], { query: searchQuery, provider: providerFilter }).length > 0;
   }
   function songRow(song, onRemove, onMove, moveIndex = 0, moveCount = 0) {
     const row = elt('div', undefined, 'library-song');
