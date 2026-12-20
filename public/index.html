@@ -131,6 +131,12 @@
     </main>
     <footer class="footer"><span>shatsu · v0.4.1 alpha</span><span>listen closer, even from afar ♡</span></footer>
   </div>
+  <dialog class="library-import-dialog" id="library-import-dialog" aria-labelledby="library-import-title">
+    <div class="library-import-heading"><div><span class="eyebrow small">LOCAL BACKUP</span><h2 id="library-import-title">Restore your library</h2></div><button type="button" id="library-import-cancel" aria-label="Cancel import">✕</button></div>
+    <p id="library-import-summary" class="library-import-summary">Choose a backup to preview its contents.</p>
+    <div class="library-import-actions"><button type="button" id="library-import-merge">Merge with this library</button><button type="button" id="library-import-replace">Replace this library</button></div>
+    <p class="library-import-note">Your library stays on this device. Export a backup before replacing it if you want to keep a separate copy.</p>
+  </dialog>
   <dialog class="sound-studio-dialog" id="sound-studio" aria-labelledby="sound-studio-title">
     <div class="sound-studio-heading"><div><span class="eyebrow">PERSONAL AUDIO SETTINGS</span><h2 id="sound-studio-title">Sound Studio</h2></div><button id="sound-studio-close" type="button" aria-label="Close Sound Studio">✕</button></div>
     <p class="sound-studio-lead">Shape Shatsu's little interface sounds. Music playback from YouTube, Audius and Spotify is never processed by this studio.</p>
