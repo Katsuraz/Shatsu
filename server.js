@@ -48,7 +48,8 @@ export function createShatsuServer({ store = new RoomStore(), searchCatalog = se
       if (match) {
         const code = match[1].toUpperCase(), endpoint = match[2];
         if (endpoint === 'events' && req.method === 'GET') {
-          store.get(code); // Validate before sending irreversible SSE headers.
+          const room = store.get(code); // Validate room before sending irreversible SSE headers.
+          store.authorize(room, url.searchParams.get('token')); // Room codes are invite identifiers, not read credentials.
           res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
           const unsubscribe = store.subscribe(code, state => { if (!res.destroyed) res.write(`event: state\ndata: ${JSON.stringify(state)}\n\n`); });
           const ping = setInterval(() => { if (!res.destroyed) res.write(': ping\n\n'); }, 20000);
