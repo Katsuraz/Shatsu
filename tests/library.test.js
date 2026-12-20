@@ -173,3 +173,17 @@ test('collection filtering searches title and artist without changing order', ()
   assert.deepEqual(filterTracks(tracks, { query: 'missing' }), []);
   assert.deepEqual(filterTracks(tracks).map(trackKey), tracks.map(trackKey));
 });
+
+test('library normalization makes duplicate or invalid playlist IDs unique', () => {
+  const normalized = normalizeLibrary({
+    playlists: [
+      { id: 'same', name: 'One', songs: [] },
+      { id: 'same', name: 'Two', songs: [] },
+      { id: 'bad/id', name: 'Three', songs: [] },
+      { id: 'import-3', name: 'Four', songs: [] }
+    ]
+  });
+  const ids = normalized.playlists.map(playlist => playlist.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids[0], 'same');
+});
