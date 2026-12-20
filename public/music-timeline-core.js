@@ -24,7 +24,7 @@ export function normalizeTimelineEvent(input, now = Date.now()) {
   const listenedMs = Number(input.listenedMs);
   if (!Number.isFinite(playedAt) || playedAt <= 0 || playedAt > now + 5 * 60 * 1000
     || now - playedAt > MUSIC_TIMELINE_RETENTION_MS
-    || !Number.isFinite(listenedMs) || listenedMs < 0 || listenedMs > 24 * 60 * 60 * 1000) return null;
+    || !Number.isFinite(listenedMs) || listenedMs <= 0 || listenedMs > 24 * 60 * 60 * 1000) return null;
   let artwork = '';
   if (typeof input.artwork === 'string' && input.artwork.length <= 2048) {
     try {
@@ -60,7 +60,8 @@ export function normalizeTimelineEvents(input, now = Date.now()) {
 export function loadTimeline(storage, now = Date.now()) {
   try {
     const target = storage ?? globalThis.localStorage;
-    const raw = target?.getItem(MUSIC_TIMELINE_STORAGE_KEY);
+    if (!target) return [];
+    const raw = target.getItem(MUSIC_TIMELINE_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.version !== MUSIC_TIMELINE_VERSION || !Array.isArray(parsed.events)) return [];
@@ -72,7 +73,8 @@ export function saveTimeline(events, storage, now = Date.now()) {
   const normalized = normalizeTimelineEvents(events, now);
   try {
     const target = storage ?? globalThis.localStorage;
-    target?.setItem(MUSIC_TIMELINE_STORAGE_KEY, JSON.stringify({ version: MUSIC_TIMELINE_VERSION, events: normalized }));
+    if (!target) return false;
+    target.setItem(MUSIC_TIMELINE_STORAGE_KEY, JSON.stringify({ version: MUSIC_TIMELINE_VERSION, events: normalized }));
     return true;
   } catch { return false; }
 }
@@ -91,7 +93,7 @@ export function removeTimelineTrack(events, provider, trackId, now = Date.now())
 }
 
 export function clearTimeline(storage) {
-  try { const target = storage ?? globalThis.localStorage; target?.removeItem(MUSIC_TIMELINE_STORAGE_KEY); return true; }
+  try { const target = storage ?? globalThis.localStorage; if (!target) return false; target.removeItem(MUSIC_TIMELINE_STORAGE_KEY); return true; }
   catch { return false; }
 }
 
