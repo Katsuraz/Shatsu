@@ -96,3 +96,22 @@ test('an ended track followed by replay creates a distinct qualifying session', 
   assert.notEqual(observer.snapshot().id, firstId);
   assert.equal(saved.filter(event => event.newlyQualified).length, 2);
 });
+
+test('clearing or removing the active track suppresses the current play until it ends', () => {
+  const saved = [];
+  const observer = new PlaybackObserver({ onQualified: event => saved.push(event) });
+  observer.observe(snapshot({ positionSeconds: 0 }), 1000);
+  observer.observe(snapshot({ positionSeconds: 5 }), 6000);
+  observer.observe(snapshot({ positionSeconds: 10 }), 11000);
+  observer.observe(snapshot({ positionSeconds: 15 }), 16000);
+  const firstId = observer.snapshot().id;
+  observer.discardCurrent({ provider: 'youtube', trackId: 'abcdefghijk' });
+  assert.equal(observer.observe(snapshot({ positionSeconds: 20 }), 21000), null);
+  observer.observe(snapshot({ playing: false, ended: true, positionSeconds: 180 }), 22000);
+  observer.observe(snapshot({ positionSeconds: 0 }), 23000);
+  observer.observe(snapshot({ positionSeconds: 5 }), 28000);
+  observer.observe(snapshot({ positionSeconds: 10 }), 33000);
+  observer.observe(snapshot({ positionSeconds: 15 }), 38000);
+  assert.notEqual(observer.snapshot().id, firstId);
+  assert.equal(saved.filter(event => event.newlyQualified).length, 2);
+});
