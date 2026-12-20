@@ -48,3 +48,13 @@ test('emits updates for UI consumers and keeps plain lyrics untimed', () => {
   assert.equal(result.index, -1);
   assert.equal(updates.length, 2);
 });
+
+test('reconnect snapshot replaces stale local position with authoritative room position', () => {
+  const timeline = new KaraokeTimeline();
+  timeline.setLyrics(parseLyrics('[00:02]Two\n[00:08]Eight'));
+  timeline.setPlayback({ position: 3, updatedAt: 1000, playing: true }, 0, 2000);
+  assert.equal(timeline.update(2000).index, 0);
+  const recovered = timeline.setPlayback({ position: 9, updatedAt: 9000, playing: false }, 250, 9000);
+  assert.equal(recovered.positionMs, 9250);
+  assert.equal(recovered.index, 1);
+});
