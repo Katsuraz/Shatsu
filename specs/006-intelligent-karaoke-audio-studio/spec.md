@@ -120,7 +120,7 @@ Audio Studio is a personal workspace for audio the user owns or explicitly selec
 ## Decisions and remaining implementation gates
 1. **Remote lyrics:** no remote provider approved. Local LRC/TXT import is the first-release baseline. Revisit LRCLIB only after a rights basis is established; review Musixmatch's current commercial/display terms before considering an integration.
 2. **Audio limits:** initial guardrails are 20 MiB compressed input, 120 seconds, 1–2 channels, one loaded file, and 48 MiB decoded Float32 PCM. R6 device QA may lower these limits.
-3. **Export codecs:** unresolved until runtime feature detection and desktop/Android WebView QA. A correctly labeled local PCM/WAV export may be implemented as a fallback; compressed export is optional.
+3. **Export codecs:** the first implemented renderer is local 16-bit PCM WAV through OfflineAudioContext. WAV export is limited to 30 seconds to bound temporary render/output memory; preview remains capped at 120 seconds. No compressed export is advertised because no compressed renderer is implemented.
 4. **Visualization:** a lightweight level meter is sufficient for the first release. Waveform rendering is deferred to avoid extra decode/canvas memory and CPU cost.
 5. **Project model:** one temporary active project per device for the first release; presets/settings are saved locally, but source audio bytes are not persisted.
 
