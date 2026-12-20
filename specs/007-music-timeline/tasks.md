@@ -11,7 +11,7 @@
 - [x] T006 Observe actual local Audius audio-element state and advancing position.
 - [x] T007 Reuse existing Spotify playback response without adding polling.
 - [x] T008 Finalize sessions on track/provider changes and room exit; never record selection/queue alone.
-- [ ] T009 Add provider observer tests and verify no history is sent to the server.
+- [x] T009 Add provider observer tests and verify no history is sent to the server.
 
 ## Timeline and insights experience
 - [x] T010 Add Music Timeline navigation destination and responsive screen.
@@ -21,6 +21,6 @@
 - [x] T014 Rename existing Discover recent list to Recent selections.
 
 ## Verification
-- [ ] T015 Complete privacy, storage, accessibility and provider-policy review.
+- [x] T015 Complete privacy, storage, accessibility and provider-policy review.
 - [ ] T016 Run consolidated syntax checks and automated tests.
 - [ ] T017 Record exact CI evidence; defer browser/Android/two-listener QA to R6.
