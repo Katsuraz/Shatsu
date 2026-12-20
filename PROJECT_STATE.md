@@ -568,3 +568,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Active playback progress is persisted at most every 10 seconds, with immediate writes on first qualification, pause/end/finalization and user changes. The Timeline UI is not re-rendered on every playback tick.
 - Added reset of the clear-history dialog result before each open to prevent stale confirmation state.
 - Source-level responsive/performance review is complete (R6 T009); real-device profiling remains part of the consolidated R6 runtime pass.
+
+
+## 26. R6 automated source verification
+
+- Latest successful automated run: [50684830471](https://github.com/Katsuraz/Shatsu/actions/runs/50684830471)
+- Tested source commit: 91c72128512c0e4013648b7d0ee53efac28a5577
+- Both `npm run check` and `npm test` passed, including the R4/R5 suites and Android file-picker source contract test.
+- The subsequent branch commit 47debfac864e45789de6b134c2abf825986eccc3 changed planning documentation only; no source or tests changed after the successful run.
+- R6 T008 is complete at source-review level; real screen-reader and assistive-technology verification remains in the runtime matrix.
+- R6 T011 is complete for the integrated source head. Android Gradle compilation, Android WebView file-picker behavior and physical-device QA are not covered by this Node CI workflow.
