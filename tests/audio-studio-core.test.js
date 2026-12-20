@@ -19,6 +19,7 @@ test('enforces duration, channel and decoded-memory budgets', () => {
   assert.equal(validateAudioFile(file, { duration: 10, channels: 3, sampleRate: 48000 }).reason, 'channels');
   assert.equal(validateAudioFile(file, { duration: 120, channels: 2, sampleRate: 96000 }).reason, 'decoded-memory');
   assert.equal(validateAudioFile(file, { duration: 120, channels: 2, sampleRate: 48000 }).ok, true);
+  assert.equal(AUDIO_STUDIO_LIMITS.exportDurationSeconds, 30);
 });
 test('normalizes bounded settings and preset defaults', () => {
   assert.deepEqual(normalizeAudioSettings({ preset: 'Warm' }).low, 3);
@@ -47,7 +48,7 @@ test('export capability reports only detected MediaRecorder formats', () => {
 
 test('local session owns and releases its object URL and audio graph', async () => {
   const created = [], revoked = [];
-  const makeNode = () => ({ connect() { return this; }, disconnect() {}, gain: { value: 1 }, frequency: { value: 0 }, Q: { value: 0 }, threshold: { value: 0 }, ratio: { value: 1 }, attack: { value: 0 }, release: { value: 0 }, type: '' });
+  const makeNode = () => ({ connections: [], connect(target) { this.connections.push(target); return this; }, disconnect() { this.connections = []; }, gain: { value: 1 }, frequency: { value: 0 }, Q: { value: 0 }, threshold: { value: 0 }, ratio: { value: 1 }, attack: { value: 0 }, release: { value: 0 }, type: '' });
   class FakeAudio extends EventTarget {
     duration = 30;
     preload = '';
@@ -78,8 +79,10 @@ test('local session owns and releases its object URL and audio graph', async () 
   assert.equal(studio.nodes.gain.gain.value, 1.5);
   studio.setABMode('original');
   assert.equal(studio.nodes.low.gain.value, 0);
+  assert.deepEqual(studio.nodes.source.connections, [studio.context.destination]);
   studio.setABMode('processed');
   assert.equal(studio.nodes.low.gain.value, 4);
+  assert.deepEqual(studio.nodes.source.connections, [studio.nodes.gain]);
   studio.destroy();
   assert.deepEqual(created, ['blob:test']);
   assert.deepEqual(revoked, ['blob:test']);
