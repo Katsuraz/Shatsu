@@ -31,3 +31,15 @@ test('Spotify observer marks a non-matching local track as not playing the room 
   assert.equal(observed[0].playing, false);
   assert.equal(observed[0].trackId, '1234567890123456789012');
 });
+
+test('Spotify end-of-track observation finalizes the local history session', async () => {
+  const observed = [];
+  const controller = new SpotifyController(() => {}, snapshot => observed.push(snapshot));
+  controller.tokens = { access_token: 'test-token', expires_at: Date.now() + 3600000 };
+  controller.request = async () => ({
+    is_playing: false, progress_ms: 179500,
+    item: { id: '1234567890123456789012', name: 'Song', duration_ms: 180000 }
+  });
+  await controller.syncPlayback({ provider: 'spotify', trackId: '1234567890123456789012', title: 'Song', playing: false }, 179.5, true);
+  assert.equal(observed[0].ended, true);
+});
