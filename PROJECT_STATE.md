@@ -410,3 +410,15 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Audio Studio is explicitly separate from the existing local UI Sound Studio. It is scoped to user-selected local audio files and an isolated Web Audio processing graph; it must never connect to YouTube, Spotify or Audius provider playback.
 - The initial Audio Studio effect scope is gain, 3-band EQ, compressor and limiter, with local presets, A-B comparison and capability-gated export. File limits and codecs require platform review before implementation.
 - No runtime code, remote lyrics integration, audio assets, app build or deployment was added in this specification batch. R4 implementation remains gated on lyrics-source and low-memory platform review.
+
+
+## 10. R4 research checkpoint — T001–T003
+
+Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
+
+- Reviewed LRCLIB's current API docs and terms. Its API is public and supports synced/plain lyrics, but its terms explicitly warn that third-party lyrics may be copyrighted and LRCLIB does not grant rights to them. Remote LRCLIB display/caching is not approved.
+- Reviewed Musixmatch's published API description. It advertises a licensed catalog and requires registration/API credentials, but pricing, eligibility, attribution, caching, territory and commercial terms still need direct review. No integration is approved.
+- Confirmed Android app minSdk 26 / targetSdk 35, JavaScript-enabled WebView, DOM storage, media user-gesture requirement, mixed-content blocking, and disabled WebView file/content access. WebView file chooser and Web Audio/export support still require runtime feature detection and R6 device QA.
+- Set initial Audio Studio guardrails: 20 MiB compressed input, 120-second maximum duration, 1–2 channels, 48 MiB decoded Float32 PCM budget, and one loaded source at a time. These are conservative initial limits and may be lowered after device QA.
+- R4 T001–T003 are complete as research/specification tasks. Remote lyrics remain gated; local LRC/TXT import is the default. No Audio Studio runtime implementation or app build has started.
+- Research commit: 720bb6af945f63e89413f86283b3e7a6714911cd.
