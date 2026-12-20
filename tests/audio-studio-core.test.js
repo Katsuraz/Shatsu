@@ -71,8 +71,12 @@ test('local session owns and releases its object URL and audio graph', async () 
   });
   await studio.load({ size: 4096, type: 'audio/wav' });
   assert.ok(studio.nodes);
-  studio.applySettings({ bypass: true });
-  assert.equal(studio.nodes.gain.gain.value, 1);
+  studio.applySettings({ gain: 1.5, low: 4 });
+  assert.equal(studio.nodes.gain.gain.value, 1.5);
+  studio.setABMode('original');
+  assert.equal(studio.nodes.low.gain.value, 0);
+  studio.setABMode('processed');
+  assert.equal(studio.nodes.low.gain.value, 4);
   studio.destroy();
   assert.deepEqual(created, ['blob:test']);
   assert.deepEqual(revoked, ['blob:test']);
