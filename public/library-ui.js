@@ -40,16 +40,74 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     const result = await act(isHost() ? 'playPlaylist' : 'enqueueBatch', { tracks: selected });
     if (result) showToast('Added ' + selected.length + ' songs to your room.');
   }
+  const actionDialog = $('library-action-dialog');
+  const actionForm = $('library-action-form');
+  const actionTitle = $('library-action-title');
+  const actionCopy = $('library-action-copy');
+  const actionInput = $('library-action-input');
+  const actionLabel = $('library-action-label');
+  const actionPlaylist = $('library-action-playlist');
+  const actionPlaylistLabel = $('library-action-playlist-label');
+  let pendingAction = null;
+  function openAction(action) {
+    pendingAction = action;
+    actionTitle.textContent = action.title;
+    actionCopy.textContent = action.message || '';
+    actionInput.hidden = action.kind !== 'create' && action.kind !== 'rename';
+    actionLabel.hidden = actionInput.hidden;
+    actionPlaylist.hidden = action.kind !== 'add';
+    actionPlaylistLabel.hidden = actionPlaylist.hidden;
+    actionInput.value = action.value || '';
+    actionInput.required = !actionInput.hidden;
+    actionPlaylist.replaceChildren();
+    if (action.kind === 'add') {
+      for (const playlist of library.data.playlists) {
+        const option = elt('option', playlist.name, '');
+        option.value = playlist.id;
+        actionPlaylist.append(option);
+      }
+    }
+    $('library-action-submit').textContent = action.submit || 'Save';
+    actionDialog.showModal();
+    if (!actionInput.hidden) actionInput.focus();
+  }
+  function closeAction() {
+    pendingAction = null;
+    if (actionDialog.open) actionDialog.close();
+  }
+  $('library-action-cancel').addEventListener('click', closeAction);
+  $('library-action-cancel-secondary').addEventListener('click', closeAction);
+  actionDialog.addEventListener('click', event => {
+    if (event.target === actionDialog) closeAction();
+  });
+  actionForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const action = pendingAction;
+    if (!action) return;
+    try {
+      if (action.kind === 'create') {
+        activePlaylistId = library.createPlaylist(actionInput.value);
+        activeView = 'playlists';
+        searchQuery = '';
+        $('library-search').value = '';
+      } else if (action.kind === 'rename') {
+        library.renamePlaylist(action.playlistId, actionInput.value);
+      } else if (action.kind === 'delete') {
+        library.deletePlaylist(action.playlistId);
+        activePlaylistId = null;
+      } else if (action.kind === 'add') {
+        const playlist = library.data.playlists.find(p => p.id === actionPlaylist.value);
+        if (!playlist) throw new Error('Choose a playlist first.');
+        const added = library.addToPlaylist(playlist.id, action.song);
+        showToast(added ? 'Saved to ' + playlist.name : 'Already in that playlist.');
+      }
+      closeAction();
+      render();
+    } catch (error) { showToast(error.message); }
+  });
   function choosePlaylist(song) {
     if (!library.data.playlists.length) return status('Create a playlist first.');
-    const names = library.data.playlists.map((p, i) => (i + 1) + '. ' + p.name).join('\n');
-    const choice = window.prompt('Add to which playlist?\n' + names, '1');
-    if (choice === null) return;
-    const index = Number(choice) - 1;
-    const playlist = library.data.playlists[index];
-    if (!Number.isInteger(index) || !playlist) return showToast('Choose a valid number.');
-    safely(() => showToast(library.addToPlaylist(playlist.id, song)
-      ? 'Saved to ' + playlist.name : 'Already in that playlist.'));
+    openAction({ kind: 'add', title: 'Add to playlist', message: 'Choose where to save this song.', song, submit: 'Add song' });
   }
   function matchesSong(song) {
     const query = searchQuery.toLowerCase();
@@ -141,17 +199,8 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
         if (!song) return status('Play or select a track first.');
         safely(() => library.addToPlaylist(playlist.id, song));
       }),
-      btn('Rename', () => {
-        const name = window.prompt('New playlist name', playlist.name);
-        if (name !== null) safely(() => library.renamePlaylist(playlist.id, name));
-      }),
-      btn('Delete', () => {
-        if (window.confirm('Delete the playlist ' + playlist.name + '?')) {
-          safely(() => library.deletePlaylist(playlist.id));
-          activePlaylistId = null;
-          render();
-        }
-      })
+      btn('Rename', () => openAction({ kind: 'rename', title: 'Rename playlist', message: 'Choose a name up to 40 characters.', value: playlist.name, playlistId: playlist.id })),
+      btn('Delete', () => openAction({ kind: 'delete', title: 'Delete playlist?', message: 'This removes ' + playlist.name + ' from this device. Songs in Liked Songs stay saved.', playlistId: playlist.id, submit: 'Delete playlist' }))
     );
     content.append(commands);
     if (!visibleSongs.length) content.append(elt('p', playlist.songs.length ? 'No songs match these filters.' : 'Save a playing song or a song from search.', 'empty-list'));
@@ -183,15 +232,7 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     if (!song) return;
     safely(() => showToast(library.toggleFavorite(song) ? 'Added to Liked Songs.' : 'Removed from Liked Songs.'));
   });
-  $('library-create').addEventListener('click', () => {
-    const name = window.prompt('Name your new playlist');
-    if (name === null) return;
-    safely(() => {
-      activePlaylistId = library.createPlaylist(name);
-      activeView = 'playlists';
-      render();
-    });
-  });
+  $('library-create').addEventListener('click', () => openAction({ kind: 'create', title: 'Create playlist', message: 'Give your playlist a name up to 40 characters.', submit: 'Create playlist' }));
   $('library-export').addEventListener('click', () => {
     const blob = new Blob([library.exportJSON()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
