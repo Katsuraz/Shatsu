@@ -73,9 +73,10 @@ export function detectAudioExportSupport(scope = globalThis) {
 }
 
 export class LocalAudioStudio {
-  constructor({ AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext, AudioClass = globalThis.Audio, URLApi = globalThis.URL } = {}) {
+  constructor({ AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext, OfflineAudioContextClass = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext, AudioClass = globalThis.Audio, URLApi = globalThis.URL } = {}) {
     if (!AudioContextClass) throw new Error('Web Audio is not supported on this device.');
     this.AudioContextClass = AudioContextClass;
+    this.OfflineAudioContextClass = OfflineAudioContextClass;
     this.AudioClass = AudioClass;
     this.URLApi = URLApi;
     this.audio = null;
@@ -97,6 +98,7 @@ export class LocalAudioStudio {
     audio.src = url;
     this.objectUrl = url;
     this.audio = audio;
+    this.file = file;
     try {
       await new Promise((resolve, reject) => {
         audio.addEventListener('loadedmetadata', resolve, { once: true });
@@ -148,6 +150,44 @@ export class LocalAudioStudio {
     return s;
   }
 
+
+  async exportWav() {
+    if (!this.file || !this.audio) throw new Error('Load a local audio file first.');
+    if (!this.OfflineAudioContextClass) throw new Error('WAV export is not supported on this device.');
+    const bytes = await this.file.arrayBuffer();
+    const decoder = new this.AudioContextClass();
+    let decoded;
+    try { decoded = await decoder.decodeAudioData(bytes.slice(0)); }
+    finally { await decoder.close().catch(() => {}); }
+    const check = validateAudioFile(this.file, { duration: decoded.duration, channels: decoded.numberOfChannels, sampleRate: decoded.sampleRate });
+    if (!check.ok) throw new Error(`Export rejected: ${check.reason}.`);
+    const offline = new this.OfflineAudioContextClass(decoded.numberOfChannels, decoded.length, decoded.sampleRate);
+    const source = offline.createBufferSource(); source.buffer = decoded;
+    const nodes = {
+      gain: offline.createGain(),
+      low: offline.createBiquadFilter(), mid: offline.createBiquadFilter(), high: offline.createBiquadFilter(),
+      compressor: offline.createDynamicsCompressor(), limiter: offline.createDynamicsCompressor()
+    };
+    nodes.low.type = 'lowshelf'; nodes.low.frequency.value = 180;
+    nodes.mid.type = 'peaking'; nodes.mid.frequency.value = 1000; nodes.mid.Q.value = .8;
+    nodes.high.type = 'highshelf'; nodes.high.frequency.value = 5000;
+    nodes.limiter.ratio.value = 20; nodes.limiter.attack.value = .003; nodes.limiter.release.value = .08;
+    const s = this.settings;
+    nodes.gain.gain.value = s.bypass ? 1 : s.gain;
+    nodes.low.gain.value = s.bypass ? 0 : s.low;
+    nodes.mid.gain.value = s.bypass ? 0 : s.mid;
+    nodes.high.gain.value = s.bypass ? 0 : s.high;
+    nodes.compressor.threshold.value = s.bypass ? 0 : s.threshold;
+    nodes.compressor.ratio.value = s.bypass ? 1 : s.ratio;
+    nodes.limiter.threshold.value = s.bypass ? 0 : s.limiter;
+    let previous = source;
+    for (const id of s.order) { previous.connect(nodes[id]); previous = nodes[id]; }
+    previous.connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    return encodeWav(rendered);
+  }
+
   async play() {
     if (!this.audio || !this.context) throw new Error('Load a local audio file first.');
     await this.context.resume();
@@ -164,5 +204,26 @@ export class LocalAudioStudio {
     if (this.objectUrl) this.URLApi.revokeObjectURL(this.objectUrl);
     this.objectUrl = null;
     this.audio = null;
+    this.file = null;
   }
+}
+
+export function encodeWav(buffer) {
+  const channels = buffer.numberOfChannels, frames = buffer.length;
+  const dataBytes = frames * channels * 2;
+  const output = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(output);
+  const write = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+  write(0, 'RIFF'); view.setUint32(4, 36 + dataBytes, true); write(8, 'WAVE');
+  write(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true); view.setUint32(24, buffer.sampleRate, true);
+  view.setUint32(28, buffer.sampleRate * channels * 2, true); view.setUint16(32, channels * 2, true);
+  view.setUint16(34, 16, true); write(36, 'data'); view.setUint32(40, dataBytes, true);
+  const channelData = Array.from({ length: channels }, (_, index) => buffer.getChannelData(index));
+  let offset = 44;
+  for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels; channel++) {
+    const sample = Math.max(-1, Math.min(1, channelData[channel][frame]));
+    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true); offset += 2;
+  }
+  return new Blob([output], { type: 'audio/wav' });
 }
