@@ -201,3 +201,16 @@ test('library reloads versioned data written by another local tab', () => {
   assert.equal(first.reload(), true);
   assert.equal(first.data.favorites[0].trackId, spotify.trackId);
 });
+
+test('clearing local storage clears the in-memory library on reload', () => {
+  const data = new Map();
+  const storage = {
+    getItem(key) { return data.get(key) || null; },
+    setItem(key, value) { data.set(key, value); }
+  };
+  const library = new MusicLibrary(storage);
+  library.toggleFavorite(youtube);
+  data.delete('shatsu.library.v2');
+  assert.equal(library.reload(), true);
+  assert.equal(library.data.favorites.length, 0);
+});
