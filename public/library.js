@@ -102,8 +102,7 @@ export class MusicLibrary {
   reload() {
     try {
       const raw = this.storage?.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      this.data = normalizeLibrary(JSON.parse(raw));
+      this.data = raw ? normalizeLibrary(JSON.parse(raw)) : normalizeLibrary({});
       return true;
     } catch { return false; }
   }
