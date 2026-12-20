@@ -128,3 +128,35 @@ test('playlists and their tracks can be reordered with stable identity', () => {
   assert.throws(() => library.moveInPlaylist(playlist.id, { provider: 'bad' }, 0), /not found/);
   assert.throws(() => library.moveInPlaylist(playlist.id, youtube, 99), /position/);
 });
+
+test('merge import preserves existing likes and playlists without duplicate tracks', () => {
+  const library = new MusicLibrary(store());
+  library.toggleFavorite(youtube);
+  const existing = library.createPlaylist('Existing');
+  library.addToPlaylist(existing, youtube);
+  const incoming = {
+    version: 1,
+    favorites: [youtube, spotify],
+    playlists: [{ id: existing, name: 'Imported copy', songs: [audius] }]
+  };
+  const result = library.importJSON(JSON.stringify(incoming), { mode: 'merge' });
+  assert.equal(result.mode, 'merge');
+  assert.equal(library.data.favorites.length, 2);
+  assert.equal(library.data.playlists.length, 2);
+  assert.equal(library.data.playlists[0].name, 'Existing');
+  assert.equal(library.data.playlists[1].name, 'Imported copy');
+  assert.notEqual(library.data.playlists[0].id, library.data.playlists[1].id);
+  assert.equal(library.data.playlists[1].songs[0].trackId, audius.trackId);
+});
+
+test('failed local storage writes do not mutate the in-memory library', () => {
+  const storage = {
+    getItem() { return null; },
+    setItem() { throw new Error('quota exceeded'); }
+  };
+  const library = new MusicLibrary(storage);
+  assert.throws(() => library.toggleFavorite(youtube), /could not save/);
+  assert.equal(library.data.favorites.length, 0);
+  assert.throws(() => library.createPlaylist('Cannot save'), /could not save/);
+  assert.equal(library.data.playlists.length, 0);
+});
