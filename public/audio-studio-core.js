@@ -71,9 +71,10 @@ export function detectAudioExportSupport(scope = globalThis) {
 }
 
 export class LocalAudioStudio {
-  constructor({ AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext, URLApi = globalThis.URL } = {}) {
+  constructor({ AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext, AudioClass = globalThis.Audio, URLApi = globalThis.URL } = {}) {
     if (!AudioContextClass) throw new Error('Web Audio is not supported on this device.');
     this.AudioContextClass = AudioContextClass;
+    this.AudioClass = AudioClass;
     this.URLApi = URLApi;
     this.audio = null;
     this.objectUrl = null;
@@ -87,7 +88,8 @@ export class LocalAudioStudio {
     if (!preliminary.ok) throw new Error(`Audio file rejected: ${preliminary.reason}.`);
     this.destroy();
     const url = this.URLApi.createObjectURL(file);
-    const audio = new Audio();
+    if (!this.AudioClass) { this.URLApi.revokeObjectURL(url); throw new Error('Local audio playback is not supported on this device.'); }
+    const audio = new this.AudioClass();
     audio.preload = 'metadata';
     audio.src = url;
     this.objectUrl = url;
@@ -98,6 +100,7 @@ export class LocalAudioStudio {
         audio.addEventListener('error', () => reject(new Error('This audio format could not be decoded.')), { once: true });
         audio.load();
       });
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) throw new Error('The audio duration could not be read.');
       const result = validateAudioFile(file, {
         duration: audio.duration,
         channels: metadata.channels || 2,
