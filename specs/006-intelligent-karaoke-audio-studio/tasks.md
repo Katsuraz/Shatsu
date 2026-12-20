@@ -7,7 +7,7 @@
 - [x] T004 Finalize Karaoke and Audio Studio acceptance criteria after the source/platform review.
 
 ## Karaoke core
-- [ ] T005 Implement safe LRC and plain-text parsing with size and timestamp validation.
+- [x] T005 Implement safe LRC and plain-text parsing with size and timestamp validation.
 - [ ] T006 Implement stable provider-ID matching, fallback title/artist matching and confidence labels.
 - [ ] T007 Implement active-line mapping from authoritative room timeline, seek, pause, resume and manual offset.
 - [ ] T008 Add lyrics adapter contract, attribution metadata and no-source/unavailable states.
