@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateSoundAssetManifest,SOUND_ASSET_LIMITS} from '../public/sound-asset-manifest.js';
+import {validateSoundAssetManifest,SOUND_ASSET_LIMITS,resolveSoundSource} from '../public/sound-asset-manifest.js';
 
 const approved={cueId:'click',path:'sounds/click.wav',format:'wav',mimeType:'audio/wav',sampleRate:22050,channels:1,bitDepth:16,sizeBytes:22050,durationMs:500,provenance:{creator:'Shatsu',source:'Original recording',license:'CC0-1.0',attribution:'No attribution required',reviewStatus:'approved'}};
 const validate=assets=>validateSoundAssetManifest({version:1,assets});
