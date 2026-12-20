@@ -1,0 +1,26 @@
+# R5 — Music Timeline Tasks
+
+## Confirmed playback model
+- [ ] T001 Define provider-neutral track identity and bounded history record schema.
+- [ ] T002 Implement observed playback session qualification and listened-time accounting.
+- [ ] T003 Implement versioned local storage, 90-day retention, 500-track cap and export.
+- [ ] T004 Add deterministic core and storage tests.
+
+## Provider observation integration
+- [ ] T005 Observe actual local YouTube player state and advancing position.
+- [ ] T006 Observe actual local Audius audio-element state and advancing position.
+- [ ] T007 Reuse existing Spotify playback response without adding polling.
+- [ ] T008 Finalize sessions on track/provider changes and room exit; never record selection/queue alone.
+- [ ] T009 Add provider observer tests and verify no history is sent to the server.
+
+## Timeline and insights experience
+- [ ] T010 Add Music Timeline navigation destination and responsive screen.
+- [ ] T011 Add chronological history list, provider filter and 7/30/90-day ranges.
+- [ ] T012 Add play count, observed listening time and lightweight insights.
+- [ ] T013 Add per-track removal, local JSON export and clear-all confirmation.
+- [ ] T014 Rename existing Discover recent list to Recent selections.
+
+## Verification
+- [ ] T015 Complete privacy, storage, accessibility and provider-policy review.
+- [ ] T016 Run consolidated syntax checks and automated tests.
+- [ ] T017 Record exact CI evidence; defer browser/Android/two-listener QA to R6.
