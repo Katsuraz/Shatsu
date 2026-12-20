@@ -4,6 +4,7 @@ import { initDiscovery, rememberRecent } from './discover.js';
 import { initLibraryUI } from './library-ui.js';
 import { createNavigation } from './navigation.js';
 import { RoomRecoveryController } from './room-recovery.js';
+import { initKaraokeUI } from './karaoke-ui.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -38,6 +39,7 @@ function updateBackgroundUI() {
 }
 let serverOffset = 0, updateInterval = null, presenceInterval = null, clockInterval = null;
 let isDragging = false, toastTimeout = null, applying = false;
+const karaoke = initKaraokeUI({ getPlayback: () => state?.playback || null, getServerOffset: () => serverOffset });
 const YT_PLAYING = 1, YT_PAUSED = 2, YT_ENDED = 0;
 const spotify = new SpotifyController(message => showToast(message));
 const audiusPlayer = new AudiusRoomPlayer(dom.audiusAudio, {
@@ -277,6 +279,7 @@ function renderMessages() {
 }
 function updateTimeline() {
   if (!state) return;
+  karaoke.setPlayback(state.playback, serverOffset);
   const pos = estimatedPosition();
   let duration = 0;
   try {
@@ -396,6 +399,7 @@ async function leaveRoom() {
   audiusPlayer.reset();
   nativeBackground = false;
   credentials = null; state = null; player = null; playerReady = false; playerVideo = null; userEnabledPlayback = false;
+  karaoke.clear();
   const node = document.getElementById('youtube-player'); if (!node) { const div = document.createElement('div'); div.id = 'youtube-player'; $('video-area').append(div); }
   dom.room.hidden = true; dom.lobby.hidden = false;
   navigation.navigate('home', { replace: true, focus: false });
