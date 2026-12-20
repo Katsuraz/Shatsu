@@ -464,3 +464,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - T008 and T009 are marked complete: parser, matcher, timeline and source-contract automated tests now exist. T009 is test coverage added, not a claim that consolidated CI has passed.
 - Commits: `26dfdfc2ad5d9cefa1dbc7540ef71b6ba8b686f9` (source contract), `ae0179fadc006d65a42da18b66a9510877d0e9b6` (tests), plus package/task/state updates.
 - Remote lyrics provider remains disabled pending rights review. No UI integration, browser runtime test, Android runtime test or app build has been performed.
+
+
+## 15. R4 implementation checkpoint — Karaoke interface and room wiring
+
+- Added `public/karaoke-ui.js` and a responsive Karaoke panel in the room's Listen destination.
+- Users can import local LRC/TXT files (bounded to 256 KiB), view synced or plain lyrics, adjust local sync offset, text size, auto-scroll and contrast, and use compact/fullscreen modes.
+- The display follows the existing room playback snapshot and server clock offset through the Karaoke timeline controller. Lyrics and display preferences remain local; no lyrics are sent to room APIs or other participants.
+- Reduced-motion preferences disable animated active-line movement and smooth auto-scroll. Lyrics render with `textContent`.
+- T010–T012 are marked implemented. T013 regression coverage and R4 Audio Studio tasks remain open. This is source implementation, not browser/Android runtime QA.
+- CI for the UI integration has not yet been confirmed. No app build, deployment or merge was performed.
