@@ -368,3 +368,6 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Created `specs/005-music-together-reliability/` with spec, plan and tasks. R3 first targets serialized session recovery, explicit connection/error states, stale-response cancellation and regression tests.
 - Durable room storage, accounts, multi-instance coordination and rate limiting remain unselected. No database, identity provider, new dependency or proxy/IP trust assumption is introduced by the specification.
 - R3 implementation has not started. Browser and Android offline/restart tests remain part of consolidated runtime QA.
+
+
+- R2 final CI checkpoint: Shatsu CI run **50678627914** passed for code commit `87ed567ca8aff627127567c0342d5eb75def5737`, including the added restore-failure acceptance tests. R2 T001–T012 are now complete at the implementation/CI level. Desktop and Android UI/runtime QA is still outstanding and remains part of R6 consolidated QA.
