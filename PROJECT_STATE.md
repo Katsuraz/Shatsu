@@ -511,3 +511,22 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Existing parser tests cover malformed LRC timestamps, size/line bounds and plain-text import. Audio Studio tests cover local graph ownership, settings, effect order, A/B switching and WAV encoding.
 - Source review confirms the Karaoke and Audio Studio modules do not call room mutation APIs, upload local files/lyrics, or accept/connect provider playback elements. T013 and T022 are marked complete at source/test level.
 - T023 privacy/security/accessibility review and T024–T025 consolidated CI/evidence remain open. Runtime QA is still deferred to R6.
+
+
+## 20. R4 source review follow-up
+
+- Completed source-level privacy, security and accessibility review for Karaoke and Audio Studio (R4 T023).
+- Fixed Audio Studio bypass to route the original signal directly around all effects; A/B mode no longer persists as a preset change.
+- Preserved Custom settings in the preset selector and made export capability detection advertise only a renderer that is actually implemented.
+- WAV export is now capped at 30 seconds to limit the additional offline-render and output-buffer memory footprint. The import/preview cap remains 120 seconds.
+- R4 automated test run still needs a successful exact-head CI result. T024–T025 remain open; no browser or Android runtime QA has been performed.
+
+## 21. R5 Music Timeline implementation checkpoint
+
+- Added the R5 spec, plan, research and task files under specs/007-music-timeline.
+- Added a provider-neutral PlaybackObserver that requires 15 seconds of observed forward local playback (or 80% for tracks shorter than 15 seconds) before recording a play. It ignores selection/queue actions, pause time and seek jumps; explicit ended events start a new session on replay.
+- Added local-only versioned history storage with 90-day retention, a 1,000-session cap, a 500-unique-track cap, allowlisted artwork, per-track removal, JSON export and clear-all.
+- Wired local YouTube IFrame state/position, Audius audio-element state/position and the existing throttled Spotify /me/player response. No new Spotify polling loop or server history endpoint was added.
+- Added a Music Timeline navigation destination with provider/date filters, 7/30/90-day insights, chronological play sessions, top tracks, export, removal and clear confirmation. Discover's prior recent list is now labeled as recent selections.
+- Added core/storage, observer, Spotify observation, provider identity, local-only isolation and route tests. T009 and T015 are marked complete at source/test-review level.
+- Current exact-head CI is not yet confirmed. R5 T016–T017 remain open. Desktop/Android runtime behavior remains deferred to R6; no app build, deployment or merge was performed.
