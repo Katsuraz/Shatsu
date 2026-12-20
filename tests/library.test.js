@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanTrack, MusicLibrary, normalizeLibrary, trackKey } from '../public/library.js';
+import { cleanArtwork, cleanTrack, MusicLibrary, normalizeLibrary, trackKey } from '../public/library.js';
 import { RoomStore } from '../lib/rooms.js';
 
 const youtube = { provider: 'youtube', videoId: 'M7lc1UVf-VE', title: 'Example video', artist: 'Example' };
@@ -72,4 +72,39 @@ test('host can start saved playlist; guest can queue a batch; guests cannot reor
     { type: 'enqueueBatch', tracks: Array(31).fill(youtube) }), /1–30/);
   assert.throws(() => rooms.action(host.code, guest.token,
     { type: 'enqueueBatch', tracks: [{ provider: 'bad', trackId: 'ok' }] }), /provider|Invalid|Unsupported/i);
+});
+
+test('v1 local library migrates to v2 and preserves supported collections', () => {
+  const data = new Map([['shatsu.library.v1', JSON.stringify({
+    version: 1, favorites: [youtube], playlists: [{ id: 'old-list', name: 'Old list', songs: [audius] }]
+  })]]);
+  const storage = {
+    getItem(key) { return data.get(key) || null; },
+    setItem(key, value) { data.set(key, value); }
+  };
+  const library = new MusicLibrary(storage);
+  assert.equal(library.data.version, 2);
+  assert.equal(library.data.favorites[0].videoId, youtube.videoId);
+  assert.equal(library.data.playlists[0].songs[0].trackId, audius.trackId);
+  assert.equal(JSON.parse(data.get('shatsu.library.v2')).version, 2);
+});
+
+test('library artwork accepts only allowlisted HTTPS provider image hosts', () => {
+  const safe = 'https://i.ytimg.com/vi/M7lc1UVf-VE/mqdefault.jpg';
+  assert.equal(cleanArtwork(safe), safe);
+  assert.equal(cleanArtwork('https://i.scdn.co/image/abc'), 'https://i.scdn.co/image/abc');
+  assert.equal(cleanArtwork('http://i.ytimg.com/image.jpg'), '');
+  assert.equal(cleanArtwork('https://evil.example/image.jpg'), '');
+  assert.equal(cleanArtwork('https://i.ytimg.com.evil.example/image.jpg'), '');
+  assert.equal(cleanArtwork('javascript:alert(1)'), '');
+  assert.equal(cleanTrack({ ...youtube, image: safe }).image, safe);
+  assert.equal(cleanTrack({ ...youtube, image: 'https://evil.example/image.jpg' }).image, undefined);
+});
+
+test('v1 backup imports into the current v2 format', () => {
+  const library = new MusicLibrary(store());
+  library.importJSON(JSON.stringify({ version: 1, favorites: [youtube], playlists: [] }));
+  assert.equal(library.data.version, 2);
+  assert.equal(library.data.favorites.length, 1);
+  assert.equal(JSON.parse(library.exportJSON()).version, 2);
 });
