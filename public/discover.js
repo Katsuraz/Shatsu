@@ -40,7 +40,7 @@ export function initDiscovery({ api, spotify, isHost, act, showToast, armPlaybac
     lastMode = mode;
     results.replaceChildren();
     if (!items.length) {
-      results.append(node('p', mode === 'recent' ? 'Your recently played songs will show here.' : 'No songs found. Try another search.', 'empty-list'));
+      results.append(node('p', mode === 'recent' ? 'Your recent selections will show here.' : 'No songs found. Try another search.', 'empty-list'));
       return;
     }
     for (const track of items) {
@@ -93,7 +93,7 @@ export function initDiscovery({ api, spotify, isHost, act, showToast, armPlaybac
   function showRecent() {
     if (lastMode !== 'results' || !query.value.trim()) {
       render(loadRecent(), 'recent');
-      help.textContent = 'Choose a recent song or search a music catalog. Friends can also add songs to the queue.';
+      help.textContent = 'Choose a recently selected song or search a music catalog. Friends can also add songs to the queue.';
     }
   }
   function searchFallback(q) {
