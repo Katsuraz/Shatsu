@@ -13,5 +13,5 @@
 - [x] T008 Add responsive desktop/mobile navigation and persistent compact player presentation.
 - [x] T009 Integrate room entry, leave, expiry, invite and shared-song lifecycle.
 - [x] T010 Implement Android system Back delegation after inspecting existing Activity behavior.
-- [ ] T011 Add automated checks for route state, panel visibility, focus and history behavior.
+- [x] T011 Add automated checks for route state, panel visibility, focus and history behavior.
 - [ ] T012 Run exact-head syntax checks and tests; record evidence without creating a release build.
