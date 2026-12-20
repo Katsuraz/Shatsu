@@ -351,3 +351,20 @@ This is a planning baseline, not a claim that each workstream is fully specified
 
 - CI caught one stale-object assertion in the playlist reorder test after the model was changed to commit immutable snapshots. The test now re-reads the committed playlist state; the corrected test commit `22d476e8dedabcb58ba042d969d31acd8435e612` passed Shatsu CI.
 - Follow-up integration routes the Discover “add to playlist” action through the shared in-app playlist dialog. The latest UI integration commit `77c9586cc93796b48b98e6b89e5816f294b9679f` also passed Shatsu CI.
+
+
+## R2 acceptance follow-up — 2026-12-21
+
+- Added tests that unsupported/invalid restore modes do not mutate the existing library and that a failed Merge storage write preserves the existing collection.
+- Marked R2 T011 complete for model acceptance coverage and existing host/guest room permission regression coverage.
+- The repository has no DOM test harness, so dialog/search/order UI behavior remains source-reviewed and must be exercised in the consolidated desktop/Android runtime QA. This is not being reported as automated UI testing.
+- R2 T012 remains open pending exact-head consolidated CI and the planned runtime verification.
+
+## R3 reliability audit and specification — 2026-12-21
+
+- Audited `RoomStore`, the HTTP room routes, browser session storage, SSE subscription, heartbeat and player reconciliation.
+- Confirmed rooms and participant sessions are process-memory only; server restart loses active rooms. The client currently retries EventSource but silently ignores heartbeat failures, so a lost room can leave a stale room view without a terminal user-facing state.
+- Authenticated `POST /resume` already returns an authoritative snapshot and is suitable as the recovery source after transport loss. Mutating room actions must not be blindly replayed after ambiguous network failures.
+- Created `specs/005-music-together-reliability/` with spec, plan and tasks. R3 first targets serialized session recovery, explicit connection/error states, stale-response cancellation and regression tests.
+- Durable room storage, accounts, multi-instance coordination and rate limiting remain unselected. No database, identity provider, new dependency or proxy/IP trust assumption is introduced by the specification.
+- R3 implementation has not started. Browser and Android offline/restart tests remain part of consolidated runtime QA.
