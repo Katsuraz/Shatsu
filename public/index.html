@@ -131,6 +131,17 @@
     </main>
     <footer class="footer"><span>shatsu · v0.4.1 alpha</span><span>listen closer, even from afar ♡</span></footer>
   </div>
+  <dialog class="library-action-dialog" id="library-action-dialog" aria-labelledby="library-action-title">
+    <form id="library-action-form" method="dialog">
+      <div class="library-import-heading"><h2 id="library-action-title">Playlist</h2><button type="button" id="library-action-cancel" aria-label="Cancel">✕</button></div>
+      <p id="library-action-copy" class="library-import-note"></p>
+      <label id="library-action-label" for="library-action-input">Playlist name</label>
+      <input id="library-action-input" maxlength="40" autocomplete="off">
+      <label id="library-action-playlist-label" for="library-action-playlist" hidden>Choose playlist</label>
+      <select id="library-action-playlist" hidden></select>
+      <div class="library-import-actions"><button type="button" id="library-action-cancel-secondary">Cancel</button><button type="submit" id="library-action-submit">Save</button></div>
+    </form>
+  </dialog>
   <dialog class="library-import-dialog" id="library-import-dialog" aria-labelledby="library-import-title">
     <div class="library-import-heading"><div><span class="eyebrow small">LOCAL BACKUP</span><h2 id="library-import-title">Restore your library</h2></div><button type="button" id="library-import-cancel" aria-label="Cancel import">✕</button></div>
     <p id="library-import-summary" class="library-import-summary">Choose a backup to preview its contents.</p>
