@@ -63,8 +63,12 @@
           <div class="sync-status"><span class="pulse-dot"></span><span id="sync-text">Waiting for a song</span></div>
           <button class="enable-audio" id="enable-audio" hidden>▶ Tap to start listening</button>
         </div>
-        <section class="discover-panel" aria-label="Choose music">
-          <div class="discover-header"><div><span class="eyebrow small">MUSIC LIBRARY</span><h2>Find your next song</h2></div><span class="chip subdued">NO ACCOUNT NEEDED</span></div>
+        <nav class="room-nav" aria-label="Room sections">
+          <button type="button" data-route="listen">Listen</button><button type="button" data-route="discover">Discover</button><button type="button" data-route="library">Library</button><button type="button" data-route="room">Room</button><button type="button" data-route="settings">Settings</button>
+        </nav>
+        <p class="route-announcement sr-only" data-route-status role="status" aria-live="polite"></p>
+        <section class="discover-panel" data-route-panel="discover" aria-labelledby="discover-heading" aria-label="Choose music">
+          <div class="discover-header"><div><span class="eyebrow small">MUSIC LIBRARY</span><h2 id="discover-heading" tabindex="-1">Find your next song</h2></div><span class="chip subdued">NO ACCOUNT NEEDED</span></div>
           <form id="discover-form" class="discover-form">
             <label class="sr-only" for="discover-query">Song, artist, or song link</label>
             <input id="discover-query" type="search" minlength="2" maxlength="2048" placeholder="Search a song or paste a link..." aria-label="Search a song or paste a YouTube or Spotify link" spellcheck="false" required>
@@ -82,9 +86,9 @@
             <form id="add-form" class="add-song"><div class="add-input"><span class="link-icon">↗</span><input id="video-url" type="url" placeholder="Paste Spotify, YouTube or YouTube Music link..." required aria-label="YouTube link"></div><button class="primary-btn" id="add-btn" type="submit">Play now</button></form>
           </details>
         </section>
-        <section id="library-panel" class="music-library-panel" aria-label="Your saved music">
+        <section id="library-panel" class="music-library-panel" data-route-panel="library" aria-labelledby="library-heading" hidden>
           <div class="library-top">
-            <div><span class="eyebrow small">MY MUSIC</span><h2>Your library</h2></div>
+            <div><span class="eyebrow small">MY MUSIC</span><h2 id="library-heading" tabindex="-1">Your library</h2></div>
             <button type="button" id="library-create" class="library-action">+ Create playlist</button>
           </div>
           <div class="library-tabs" role="group" aria-label="Music library section">
@@ -102,15 +106,18 @@
             <span>Saved on this phone · No account needed</span>
           </div>
         </section>
+        <section class="settings-panel" data-route-panel="settings" aria-labelledby="settings-heading" hidden>
+          <div class="destination-heading"><span class="eyebrow small">YOUR SHATSU</span><h2 id="settings-heading" tabindex="-1">Settings</h2><p>Personal playback connections and interface preferences.</p></div>
+        <div class="panel spotify-panel"><div class="panel-heading"><h2>Spotify</h2><span class="chip subdued">PREMIUM</span></div><p id="spotify-status">Spotify authorization is loading…</p><button type="button" id="spotify-connect" class="spotify-connect">Connect Spotify</button><p class="tiny-provider-note">Each listener connects their own account. Spotify playback is controlled via the official Web API, not re-streamed.</p></div>
+        <button id="sound-studio-open" class="sound-studio-open" type="button">♫ Sound Studio</button>
+        </section>
         <div class="hint">YouTube's official video player remains visible. Some videos may not allow embedding. Playback requires a tap on some devices.</div>
         <a id="open-original-youtube" class="external-song-link" href="https://www.youtube.com/" hidden>↗ Open this song on YouTube in Brave (outside Shatsu sync)</a>
       </section>
-      <aside class="room-sidebar">
+      <aside class="room-sidebar" data-route-panel="room" aria-label="Listening room" hidden>
         <div class="panel room-share"><div class="panel-heading"><h2>Your room</h2><span class="chip" id="host-tag">HOST</span></div><div class="code-box"><div><span class="micro">ROOM CODE</span><strong id="share-code">--------</strong></div><div class="invite-actions"><button id="share-btn" aria-label="Share invite link">Invite friend ↗</button><button id="copy-btn" aria-label="Copy invite link">Copy</button></div></div><div class="participants-heading">Listening now <span id="listener-count">0</span></div><div id="participants" class="participants"></div></div>
         <div class="panel queue-panel"><div class="panel-heading"><h2>Up next</h2><span id="queue-count" class="chip subdued">0 songs</span></div><div id="queue-list" class="queue-list"><p class="empty-list">The queue's wide open. Add a song!</p></div></div>
         <div class="panel chat-panel"><div class="panel-heading"><h2>Room chat <span class="chat-heart">♡</span></h2></div><div id="messages" class="messages" role="log" aria-label="Room chat"><p class="empty-list">Say hi to your friends 👋</p></div><form id="chat-form" class="chat-composer"><input id="chat-text" maxlength="280" placeholder="Say something nice..." aria-label="Chat message"><button type="submit" aria-label="Send message">↗</button></form></div>
-        <div class="panel spotify-panel"><div class="panel-heading"><h2>Spotify</h2><span class="chip subdued">PREMIUM</span></div><p id="spotify-status">Spotify authorization is loading…</p><button type="button" id="spotify-connect" class="spotify-connect">Connect Spotify</button><p class="tiny-provider-note">Each listener connects their own account. Spotify playback is controlled via the official Web API, not re-streamed.</p></div>
-        <button id="sound-studio-open" class="sound-studio-open" type="button">♫ Sound Studio</button>
         <button id="leave-btn" class="leave-btn">← Leave room</button>
       </aside>
     </main>
