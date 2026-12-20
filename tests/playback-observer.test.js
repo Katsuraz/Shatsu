@@ -70,3 +70,29 @@ test('invalid or non-playing observations never create listening time', () => {
   observer.observe({ provider: 'unknown', trackId: 'x' }, 3000);
   assert.equal(observer.snapshot(), null);
 });
+
+test('paused initial room tracks do not create a premature session', () => {
+  const observer = new PlaybackObserver();
+  assert.equal(observer.observe(snapshot({ playing: false, positionSeconds: 0 }), 1000), null);
+  assert.equal(observer.snapshot(), null);
+  observer.observe(snapshot({ positionSeconds: 0 }), 60000);
+  assert.equal(observer.snapshot().playedAt, 60000);
+});
+
+test('ended and restarted playback creates a distinct qualifying session', () => {
+  const saved = [];
+  const observer = new PlaybackObserver({ onQualified: event => saved.push(event) });
+  observer.observe(snapshot({ positionSeconds: 0, durationSeconds: 180 }), 1000);
+  observer.observe(snapshot({ positionSeconds: 6 }), 7000);
+  observer.observe(snapshot({ positionSeconds: 12 }), 13000);
+  observer.observe(snapshot({ positionSeconds: 16 }), 17000);
+  const firstId = observer.snapshot().id;
+  observer.observe(snapshot({ playing: false, ended: true, positionSeconds: 180 }), 18000);
+  assert.equal(observer.snapshot(), null);
+  observer.observe(snapshot({ positionSeconds: 0 }), 20000);
+  observer.observe(snapshot({ positionSeconds: 6 }), 26000);
+  observer.observe(snapshot({ positionSeconds: 12 }), 32000);
+  observer.observe(snapshot({ positionSeconds: 16 }), 36000);
+  assert.notEqual(observer.snapshot().id, firstId);
+  assert.equal(saved.length, 2);
+});
