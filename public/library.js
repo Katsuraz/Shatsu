@@ -61,8 +61,9 @@ export function normalizeLibrary(input) {
     favorites: dedupe(raw.favorites, MAX_FAVORITES),
     playlists: (Array.isArray(raw.playlists) ? raw.playlists : []).slice(0, MAX_PLAYLISTS)
       .map((p, i) => {
-        const id = typeof p?.id === 'string' && /^[a-z0-9-]{1,50}$/i.test(p.id) && !usedIds.has(p.id)
+        let id = typeof p?.id === 'string' && /^[a-z0-9-]{1,50}$/i.test(p.id) && !usedIds.has(p.id)
           ? p.id : 'import-' + (i + 1);
+        while (usedIds.has(id)) id = 'import-' + (i + 1) + '-' + usedIds.size;
         usedIds.add(id);
         return { id, name: String(p?.name || 'Playlist').trim().slice(0, 40) || 'Playlist',
           songs: dedupe(p?.songs, MAX_SONGS) };
