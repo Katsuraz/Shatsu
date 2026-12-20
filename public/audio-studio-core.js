@@ -2,6 +2,7 @@
 export const AUDIO_STUDIO_LIMITS = Object.freeze({
   fileBytes: 20 * 1024 * 1024,
   durationSeconds: 120,
+  exportDurationSeconds: 30,
   channels: 2,
   decodedBytes: 48 * 1024 * 1024,
   sampleRate: 48000
@@ -104,6 +105,7 @@ export class LocalAudioStudio {
       await new Promise((resolve, reject) => {
         audio.addEventListener('loadedmetadata', resolve, { once: true });
         audio.addEventListener('error', () => reject(new Error('This audio format could not be decoded.')), { once: true });
+        audio.addEventListener('play', () => { this.context?.resume().catch(() => {}); });
         audio.load();
       });
       if (!Number.isFinite(audio.duration) || audio.duration <= 0) throw new Error('The audio duration could not be read.');
@@ -145,6 +147,7 @@ export class LocalAudioStudio {
     n.compressor.ratio.value = s.bypass ? 1 : s.ratio;
     n.limiter.threshold.value = s.bypass ? 0 : s.limiter;
     for (const node of Object.values(n)) { try { node.disconnect(); } catch {} }
+    if (s.bypass) { n.source.connect(this.context.destination); return s; }
     let previous = n.source;
     for (const id of s.order) { previous.connect(n[id]); previous = n[id]; }
     previous.connect(this.context.destination);
@@ -162,6 +165,7 @@ export class LocalAudioStudio {
     finally { await decoder.close().catch(() => {}); }
     const check = validateAudioFile(this.file, { duration: decoded.duration, channels: decoded.numberOfChannels, sampleRate: decoded.sampleRate });
     if (!check.ok) throw new Error(`Export rejected: ${check.reason}.`);
+    if (decoded.duration > AUDIO_STUDIO_LIMITS.exportDurationSeconds) throw new Error(`WAV export is limited to ${AUDIO_STUDIO_LIMITS.exportDurationSeconds} seconds on this device to protect memory. The file can still be previewed up to ${AUDIO_STUDIO_LIMITS.durationSeconds} seconds.`);
     const offline = new this.OfflineAudioContextClass(decoded.numberOfChannels, decoded.length, decoded.sampleRate);
     const source = offline.createBufferSource(); source.buffer = decoded;
     const nodes = {
@@ -181,9 +185,12 @@ export class LocalAudioStudio {
     nodes.compressor.threshold.value = s.bypass ? 0 : s.threshold;
     nodes.compressor.ratio.value = s.bypass ? 1 : s.ratio;
     nodes.limiter.threshold.value = s.bypass ? 0 : s.limiter;
-    let previous = source;
-    for (const id of s.order) { previous.connect(nodes[id]); previous = nodes[id]; }
-    previous.connect(offline.destination);
+    if (s.bypass) source.connect(offline.destination);
+    else {
+      let previous = source;
+      for (const id of s.order) { previous.connect(nodes[id]); previous = nodes[id]; }
+      previous.connect(offline.destination);
+    }
     source.start(0);
     const rendered = await offline.startRendering();
     return encodeWav(rendered);
