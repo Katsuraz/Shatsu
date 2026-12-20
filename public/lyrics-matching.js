@@ -31,7 +31,7 @@ export function scoreLyricMatch(track, lyric) {
   const score = Math.round((titleSimilarity * 0.7 + (artistMatch ? 0.3 : 0)) * 100) / 100;
   const confidence = titleMatch && artistMatch ? 'high'
     : titleMatch ? 'medium'
-      : score >= 0.82 && artistMatch ? 'medium' : 'low';
+      : score >= 0.7 && artistMatch ? 'medium' : 'low';
   return { score, confidence, reason: titleMatch ? (artistMatch ? 'title-and-artist' : 'title-only') : 'fuzzy-title' };
 }
 
