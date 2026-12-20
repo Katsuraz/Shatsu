@@ -91,6 +91,14 @@ export class MusicLibrary {
     mutator(next);
     this.persistData(next);
   }
+  reload() {
+    try {
+      const raw = this.storage?.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      this.data = normalizeLibrary(JSON.parse(raw));
+      return true;
+    } catch { return false; }
+  }
   persist() { this.persistData(this.data); }
   isFavorite(track) { return this.data.favorites.some(t => trackKey(t) === trackKey(track)); }
   toggleFavorite(input) {
