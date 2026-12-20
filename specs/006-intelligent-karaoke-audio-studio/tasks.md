@@ -20,12 +20,12 @@
 - [ ] T013 Add malformed/imported lyrics and reconnect regression coverage.
 
 ## Audio Studio core
-- [ ] T014 Add local-file validation and explicit object URL/audio graph lifecycle management.
-- [ ] T015 Implement isolated local-file Web Audio graph with gain, 3-band EQ, compressor and limiter.
-- [ ] T016 Add bounded/versioned local preset settings and effect bypass/reorder model.
+- [x] T014 Add local-file validation and explicit object URL/audio graph lifecycle management.
+- [x] T015 Implement isolated local-file Web Audio graph with gain, 3-band EQ, compressor and limiter.
+- [x] T016 Add bounded/versioned local preset settings and effect bypass/reorder model.
 - [ ] T017 Add original/processed A-B comparison.
-- [ ] T018 Add export capability detection and truthful output-format reporting.
-- [ ] T019 Add settings, parameter bounds, validation and lifecycle tests.
+- [x] T018 Add export capability detection and truthful output-format reporting.
+- [x] T019 Add settings, parameter bounds, validation and lifecycle tests.
 
 ## Audio Studio experience
 - [ ] T020 Add local import, preview, effect chain, preset and export UI.
