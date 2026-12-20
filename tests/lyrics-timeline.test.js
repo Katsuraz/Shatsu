@@ -54,7 +54,7 @@ test('reconnect snapshot replaces stale local position with authoritative room p
   timeline.setLyrics(parseLyrics('[00:02]Two\n[00:08]Eight'));
   timeline.setPlayback({ position: 3, updatedAt: 1000, playing: true }, 0, 2000);
   assert.equal(timeline.update(2000).index, 0);
-  const recovered = timeline.setPlayback({ position: 9, updatedAt: 9000, playing: false }, 250, 9000);
+  const recovered = timeline.setPlayback({ position: 9, updatedAt: 9000, playing: true }, 250, 9000);
   assert.equal(recovered.positionMs, 9250);
   assert.equal(recovered.index, 1);
 });
