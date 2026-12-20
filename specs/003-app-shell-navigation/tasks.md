@@ -8,7 +8,7 @@
 - [x] T005 Record acceptance scenarios and verification plan.
 
 ## Implementation
-- [ ] T006 Implement dependency-free navigation controller and route tests.
+- [x] T006 Implement dependency-free navigation controller and route tests.
 - [ ] T007 Add semantic destination navigation and shell containers without duplicating existing DOM IDs.
 - [ ] T008 Add responsive desktop/mobile navigation and persistent compact player presentation.
 - [ ] T009 Integrate room entry, leave, expiry, invite and shared-song lifecycle.
