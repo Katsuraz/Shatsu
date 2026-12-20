@@ -494,3 +494,12 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Export remains visibly disabled because the renderer is not implemented yet; capability detection does not claim an export format that the app cannot produce.
 - T017 is implemented. T020 is in progress (import/preview/effects/presets are present; export UI is intentionally gated), and T021–T025 remain open. No provider playback element is passed to the Audio Studio session.
 - Source implementation only; CI is pending and desktop/Android runtime behavior is not verified. No app build, deployment or merge was performed.
+
+
+## 18. R4 implementation checkpoint — Audio Studio export
+
+- Added offline rendering of the isolated local-file effect graph and 16-bit PCM WAV encoding.
+- The export action is enabled only when the device exposes OfflineAudioContext. It downloads a locally rendered `*-processed.wav`; no file or rendered audio is sent to the server.
+- Added WAV header/sample encoding tests and updated capability detection to report WAV only when the offline renderer exists.
+- T018 and T020–T021 are now implemented at source level. T022 privacy/provider isolation review and T023–T025 consolidated verification remain open.
+- Export and Web Audio behavior still need browser/Android runtime verification. CI for the latest commits is pending. No app build, deployment or merge was performed.
