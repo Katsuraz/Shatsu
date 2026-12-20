@@ -11,8 +11,9 @@ function base64url(bytes) {
 }
 
 export class SpotifyController {
-  constructor(report) {
+  constructor(report, onPlaybackObserved = () => {}) {
     this.report = report;
+    this.onPlaybackObserved = onPlaybackObserved;
     this.clientId = '';
     this.tokens = null;
     this.lastSyncAt = 0;
@@ -122,6 +123,15 @@ export class SpotifyController {
     try {
       const current = await this.request('GET', '/me/player');
       const sameTrack = current?.item?.id === pb.trackId;
+      this.onPlaybackObserved({
+        provider: 'spotify', trackId: pb.trackId,
+        title: sameTrack ? current.item.name : pb.title,
+        artist: sameTrack ? (current.item.artists || []).map(artist => artist.name).join(', ') : '',
+        artwork: sameTrack ? (current.item.album?.images || []).find(image => /^https:\/\/i\.scdn\.co\//.test(image.url || ''))?.url || '' : '',
+        playing: Boolean(sameTrack && current.is_playing === true),
+        positionSeconds: sameTrack ? Math.max(0, Number(current.progress_ms) || 0) / 1000 : 0,
+        durationSeconds: sameTrack ? Math.max(0, Number(current.item.duration_ms) || 0) / 1000 : 0
+      });
       const seconds = Math.max(0, Math.round(estimatedPosition));
       const positionMs = seconds * 1000;
       // Never start an unrelated Spotify track on a paused room.
@@ -134,6 +144,7 @@ export class SpotifyController {
         await this.request('PUT', `/me/player/seek?position_ms=${positionMs}`);
       }
     } catch (error) {
+      this.onPlaybackObserved({ provider: 'spotify', trackId: pb.trackId, title: pb.title, playing: false, positionSeconds: 0 });
       // Missing active devices and insufficient Premium access must remain visible to listeners.
       if (Date.now() - (this.lastReportedAt || 0) > 20000) { this.lastReportedAt = Date.now(); this.report(error.message); }
     } finally { this.busy = false; }
