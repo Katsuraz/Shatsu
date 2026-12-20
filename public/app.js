@@ -6,6 +6,8 @@ import { createNavigation } from './navigation.js';
 import { RoomRecoveryController } from './room-recovery.js';
 import { initKaraokeUI } from './karaoke-ui.js';
 import { initAudioStudioUI } from './audio-studio-ui.js';
+import { PlaybackObserver } from './playback-observer.js';
+import { loadTimeline, saveTimeline, upsertTimelineEvent } from './music-timeline-core.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -41,8 +43,16 @@ function updateBackgroundUI() {
 let serverOffset = 0, updateInterval = null, presenceInterval = null, clockInterval = null;
 let isDragging = false, toastTimeout = null, applying = false;
 const karaoke = initKaraokeUI({ getPlayback: () => state?.playback || null, getServerOffset: () => serverOffset });
+let musicTimelineEvents = loadTimeline();
+const playbackObserver = new PlaybackObserver({
+  onQualified: event => {
+    musicTimelineEvents = upsertTimelineEvent(musicTimelineEvents, event);
+    saveTimeline(musicTimelineEvents);
+    window.dispatchEvent(new Event('shatsu:timelinechange'));
+  }
+});
 const YT_PLAYING = 1, YT_PAUSED = 2, YT_ENDED = 0;
-const spotify = new SpotifyController(message => showToast(message));
+const spotify = new SpotifyController(message => showToast(message), snapshot => playbackObserver.observe(snapshot));
 const audiusPlayer = new AudiusRoomPlayer(dom.audiusAudio, {
   onEnd: async id => {
     if (state?.playback?.provider !== 'audius' || state.playback.trackId !== id || !isHost() || !state.playback.playing) return;
@@ -182,6 +192,8 @@ function connectEvents() {
 }
 function receiveState(next) {
   const oldPlayback = state?.playback;
+  if (oldPlayback && (oldPlayback.provider !== next.playback?.provider
+    || oldPlayback.trackId !== next.playback?.trackId || oldPlayback.videoId !== next.playback?.videoId)) playbackObserver.finish();
   const lastMessageId = state?.messages.at(-1)?.id;
   state = next;
   const host = isHost();
@@ -278,8 +290,38 @@ function renderMessages() {
   }
   if (atEnd) dom.chat.scrollTop = dom.chat.scrollHeight;
 }
+function observeLocalPlayback() {
+  const pb = state?.playback;
+  if (!pb || !pb.videoId && !pb.trackId) { playbackObserver.finish(); return; }
+  if (pb.provider === 'youtube') {
+    let playing = false, positionSeconds = 0, durationSeconds = 0;
+    try {
+      playing = Boolean(playerReady && player?.getPlayerState() === YT_PLAYING);
+      if (playerReady && player) {
+        positionSeconds = Number(player.getCurrentTime()) || 0;
+        durationSeconds = Number(player.getDuration()) || 0;
+      }
+    } catch {}
+    playbackObserver.observe({
+      provider: 'youtube', trackId: pb.videoId, title: pb.title,
+      artist: pb.artist || '', artwork: pb.videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(pb.videoId)}/mqdefault.jpg` : '',
+      playing, positionSeconds, durationSeconds
+    });
+  } else if (pb.provider === 'audius') {
+    const audio = dom.audiusAudio;
+    const activeTrack = audiusPlayer.trackId === pb.trackId && !nativeBackground;
+    playbackObserver.observe({
+      provider: 'audius', trackId: pb.trackId, title: pb.title,
+      artist: pb.artist || '', artwork: pb.artwork || pb.image || '',
+      playing: Boolean(activeTrack && !audio.paused && !audio.ended),
+      positionSeconds: Number(audio.currentTime) || 0,
+      durationSeconds: Number.isFinite(audio.duration) ? audio.duration : 0
+    });
+  } else if (pb.provider !== 'spotify') playbackObserver.finish();
+}
 function updateTimeline() {
   if (!state) return;
+  observeLocalPlayback();
   karaoke.setPlayback(state.playback, serverOffset);
   const pos = estimatedPosition();
   let duration = 0;
@@ -401,6 +443,7 @@ async function leaveRoom() {
   nativeBackground = false;
   credentials = null; state = null; player = null; playerReady = false; playerVideo = null; userEnabledPlayback = false;
   karaoke.clear();
+  playbackObserver.finish();
   const node = document.getElementById('youtube-player'); if (!node) { const div = document.createElement('div'); div.id = 'youtube-player'; $('video-area').append(div); }
   dom.room.hidden = true; dom.lobby.hidden = false;
   navigation.navigate('home', { replace: true, focus: false });
