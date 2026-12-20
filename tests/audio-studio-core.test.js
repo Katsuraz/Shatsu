@@ -27,6 +27,7 @@ test('normalizes bounded settings and preset defaults', () => {
   assert.equal(value.low, -12);
   assert.equal(value.ratio, 1);
   assert.equal(value.bypass, true);
+  assert.deepEqual(normalizeAudioSettings({ order: ['high', 'gain', 'high', 'bad'] }).order, ['high', 'gain', 'low', 'mid', 'compressor', 'limiter']);
 });
 test('stores only normalized settings and tolerates unavailable storage', () => {
   const data = new Map();
