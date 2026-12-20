@@ -443,3 +443,14 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - T006 is marked complete. T007 (room timeline mapping) and T009 (combined parser/matcher/timeline verification) remain open.
 - Commits: `4404bcc180b01787f46767de0fdc36e4f5c61896` (matcher), `ba354498a4fffe8b6b7190842ed01e8c2b7d5431` (tests), `8488d9e440e7160a132cdb0f3c7e42487ecc1df5` (confidence threshold), `46a3ade76143b0bb7878d6c5e2b12a67d8503070` (syntax check), plus task-state update.
 - CI is pending; no browser/Android runtime verification or app build has been performed.
+
+
+## 13. R4 implementation checkpoint — room timeline mapping
+
+- Added `public/lyrics-timeline.js` with server-clock-corrected room playback position mapping, pause/seek recomputation, local bounded manual offset and reset, and a UI callback contract.
+- The controller accepts the existing room playback shape (`position` in seconds, `updatedAt` in milliseconds, `playing`) and does not mutate or send room state.
+- Added `tests/lyrics-timeline.test.js` for clock correction, pause behavior, missing data, seek, manual offset bounds/reset, track replacement and untimed lyrics.
+- Added the module to `npm run check`.
+- T007 is marked complete at the controller/model level. UI rendering and wiring to live room events remain T010/T012; automated parser/matcher/timeline suite consolidation remains T009.
+- Commits: `71c2128687df3ee519f07a3d711bee6d8c755428` (timeline), `d75089785c12561830d6fa2e3c355be1e9a19a76` (tests), plus package/task/state updates.
+- CI is pending; no browser/Android runtime verification or app build has been performed.
