@@ -35,6 +35,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -623,7 +624,7 @@ public final class MainActivity extends Activity {
             fileChooserCallback = null;
             if (callback != null) {
                 Uri[] result = null;
-                if (resultCode == RESULT_OK && params != null) {
+                if (resultCode == RESULT_OK) {
                     try {
                         Uri[] selected = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
                         if (selected != null) {
