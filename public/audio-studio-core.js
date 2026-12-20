@@ -69,7 +69,8 @@ export function detectAudioExportSupport(scope = globalThis) {
   const supported = [];
   if (scope.MediaRecorder?.isTypeSupported?.('audio/webm;codecs=opus')) supported.push('audio/webm;codecs=opus');
   if (scope.MediaRecorder?.isTypeSupported?.('audio/mp4')) supported.push('audio/mp4');
-  return { supported, fallback: 'audio/wav', note: 'WAV export is available only when the offline renderer is supported.' };
+  if (scope.OfflineAudioContext || scope.webkitOfflineAudioContext) supported.push('audio/wav');
+  return { supported, fallback: scope.OfflineAudioContext || scope.webkitOfflineAudioContext ? null : 'none', note: 'Only listed formats are available for this device.' };
 }
 
 export class LocalAudioStudio {
