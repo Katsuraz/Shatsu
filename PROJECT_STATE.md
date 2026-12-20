@@ -203,3 +203,14 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - **Important tooling distinction:** the Spec Kit workflow and artifact conventions are being applied to the GitHub branch. The `specify` CLI has not been run in a repository workspace, so this branch does not yet contain CLI-generated integration command files or the full `.specify/templates` scaffold. Do not describe the CLI as installed or initialized.
 - Spec Kit's existing-project guidance recommends a reviewable branch, project guardrails, and a bounded first change; it also warns that `--force` can replace managed files. See the [official existing-project guide](https://github.github.com/spec-kit/how-to/existing-projects.html).
 - Current gate: specification and plan drafted; implementation remains paused pending the open technical selections and user's existing grouped-build workflow.
+
+## Spec Kit decision and convergence pass — 2026-12-21
+
+- Applied the repository planner, architect, documentation-lookup, TDD, code-review, JavaScript-review, and security-review playbooks as sequential review perspectives. These are repository role instructions, not separately running agents.
+- Resolved the open asset format decision: RIFF/WAVE, uncompressed PCM, mono, 16-bit, 22.05 kHz.
+- Set initial per-cue caps: 128 KiB and 500 ms. A 500 ms mono PCM payload at 22.05 kHz / 16-bit is approximately 22.05 KiB before the WAV header.
+- Selected Web Audio `decodeAudioData()` into cached `AudioBuffer` objects and fresh `AudioBufferSourceNode` instances for playback. The existing pitch control will map to `playbackRate`, which changes both pitch and duration/speed.
+- Technical reference: MDN describes `decodeAudioData()` and `AudioBufferSourceNode` as widely available APIs for decoding and playing short in-memory audio assets; `playbackRate` changes playback speed and pitch. See https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData, https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode, and https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/playbackRate.
+- Updated the feature spec, clarifications, plan, tasks, requirements checklist, and analysis. Cross-artifact review now has no unresolved format/budget decision.
+- Remaining release evidence: Android WebView playback/decode behavior and desktop browser behavior must be validated in the single consolidated QA pass. This batch changed specifications only; no runtime code, audio assets, or app build were produced.
+- Current gate: ready for implementation of the manifest and playback abstraction, with synthesis retained as the baseline/fallback.
