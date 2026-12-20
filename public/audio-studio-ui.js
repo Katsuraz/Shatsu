@@ -98,11 +98,24 @@ export function initAudioStudioUI() {
     } catch (error) { status.textContent = error.message; preview.replaceChildren(); }
   });
   const exportSupport = detectAudioExportSupport();
-  exportButton.disabled = true;
-  exportButton.title = exportSupport.supported.length
-    ? 'Export renderer is not enabled in this build yet.'
-    : 'No supported compressed export format detected; WAV renderer is pending.';
-  exportButton.addEventListener('click', () => { status.textContent = 'Export rendering is not available yet.'; });
+  exportButton.disabled = !exportSupport.supported.includes('audio/wav');
+  exportButton.title = exportButton.disabled ? 'WAV export is not supported by this device.' : 'Render the processed local file as a 16-bit PCM WAV.';
+  exportButton.addEventListener('click', async () => {
+    if (exportButton.disabled) return;
+    exportButton.disabled = true;
+    status.textContent = 'Rendering processed WAV locally…';
+    try {
+      const blob = await session.exportWav();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      const base = (session.file?.name || 'shatsu-audio').replace(/\\.[^.]+$/, '').slice(0, 80);
+      anchor.href = url; anchor.download = `${base}-processed.wav`;
+      document.body.append(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status.textContent = `Exported ${(blob.size / (1024 * 1024)).toFixed(1)} MiB WAV locally.`;
+    } catch (error) { status.textContent = error.message || 'WAV export failed.'; }
+    finally { exportButton.disabled = false; }
+  });
   syncControls();
   window.addEventListener('pagehide', () => session.destroy(), { once: true });
 }
