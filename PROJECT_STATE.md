@@ -309,3 +309,12 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Found and fixed unauthenticated room SSE snapshot access. Anonymous event-stream requests now fail authorization; authenticated host/guest clients pass their existing session token. The integration test was updated.
 - Open technical risks include volatile single-process room state, no visible action/search rate limiter, host departure/transfer semantics, provider/device playback differences, and Android runtime QA.
 - Current exact-head CI for the SSE correction has not been found yet. R0 is source-audited, not runtime-verified. No app build or deployment was performed.
+
+
+## R1 — App shell and navigation architecture
+- Added `specs/003-app-shell-navigation/spec.md`, `plan.md` and `tasks.md`.
+- Defined the five active-room destinations: Listen, Discover, Library, Room and Settings; Home remains the lobby.
+- Mapped existing DOM/module ownership and preserved player/provider/room lifecycle as persistent state.
+- Defined route/deep-link/history contracts, responsive layouts, accessibility, dialog priority and Android Back behavior.
+- R1 architecture tasks T008–T010 are complete. Implementation tasks T006–T012 remain open.
+- No app shell code, runtime tests, Android changes or build were performed in this checkpoint.
