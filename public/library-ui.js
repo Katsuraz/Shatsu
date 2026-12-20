@@ -56,7 +56,7 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     return (providerFilter === 'all' || song.provider === providerFilter)
       && (!query || (song.title + ' ' + song.artist).toLowerCase().includes(query));
   }
-  function songRow(song, onRemove, onMove) {
+  function songRow(song, onRemove, onMove, moveIndex = 0, moveCount = 0) {
     const row = elt('div', undefined, 'library-song');
     if (song.image) {
       const art = elt('img', undefined, 'library-song-art');
@@ -72,8 +72,13 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     }));
     buttons.append(btn('＋', () => choosePlaylist(song), 'library-mini-action'));
     if (onMove) {
-      buttons.append(btn('↑', () => safely(() => onMove(song, -1)), 'library-mini-action'));
-      buttons.append(btn('↓', () => safely(() => onMove(song, 1)), 'library-mini-action'));
+      const up = btn('↑', () => safely(() => onMove(song, -1)), 'library-mini-action');
+      const down = btn('↓', () => safely(() => onMove(song, 1)), 'library-mini-action');
+      up.disabled = moveIndex <= 0;
+      down.disabled = moveIndex >= moveCount - 1;
+      up.setAttribute('aria-label', 'Move ' + song.title + ' up');
+      down.setAttribute('aria-label', 'Move ' + song.title + ' down');
+      buttons.append(up, down);
     }
     if (onRemove) buttons.append(btn('✕', () => safely(() => onRemove(song)), 'library-mini-action'));
     row.append(detail, buttons);
@@ -113,8 +118,13 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
         const row = elt('div', undefined, 'library-playlist-row');
         const index = library.data.playlists.findIndex(item => item.id === p.id);
         row.append(elt('strong', p.name + ' · ' + p.songs.length + ' songs'));
-        row.append(btn('↑', () => safely(() => { library.movePlaylist(p.id, index - 1); render(); }), 'library-mini-action'));
-        row.append(btn('↓', () => safely(() => { library.movePlaylist(p.id, index + 1); render(); }), 'library-mini-action'));
+        const up = btn('↑', () => safely(() => { library.movePlaylist(p.id, index - 1); render(); }), 'library-mini-action');
+        const down = btn('↓', () => safely(() => { library.movePlaylist(p.id, index + 1); render(); }), 'library-mini-action');
+        up.disabled = index === 0;
+        down.disabled = index === library.data.playlists.length - 1;
+        up.setAttribute('aria-label', 'Move ' + p.name + ' up');
+        down.setAttribute('aria-label', 'Move ' + p.name + ' down');
+        row.append(up, down);
         row.append(btn('Open', () => { activePlaylistId = p.id; render(); }));
         content.append(row);
       }
@@ -151,7 +161,7 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
         const index = playlist.songs.findIndex(item => trackKey(item) === trackKey(t));
         library.moveInPlaylist(playlist.id, t, index + delta);
         render();
-      }));
+      }, playlist.songs.findIndex(item => trackKey(item) === trackKey(song)), playlist.songs.length));
   }
   for (const tab of document.querySelectorAll('[data-library-view]')) {
     tab.addEventListener('click', () => {
