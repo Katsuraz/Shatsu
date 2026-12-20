@@ -109,6 +109,17 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     if (!library.data.playlists.length) return status('Create a playlist first.');
     openAction({ kind: 'add', title: 'Add to playlist', message: 'Choose where to save this song.', song, submit: 'Add song' });
   }
+  window.addEventListener('shatsu:addtoplaylist', event => {
+    const song = cleanTrack(event.detail?.track);
+    if (!song) return showToast('Select a valid song first.');
+    if (!library.data.playlists.length) {
+      activeView = 'playlists';
+      render();
+      status('Create a playlist first, then add this song.');
+      return;
+    }
+    openAction({ kind: 'add', title: 'Add to playlist', message: 'Choose where to save this song.', song, submit: 'Add song' });
+  });
   function matchesSong(song) {
     return filterTracks([song], { query: searchQuery, provider: providerFilter }).length > 0;
   }
