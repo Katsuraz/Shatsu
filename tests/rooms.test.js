@@ -79,6 +79,13 @@ test('HTTP create/join/action/authorization and static frontend', async t => {
   response = await post(`/api/rooms/${host.code}/action`, { token: guest.token, type: 'chat', text: 'hello' });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).state.messages[0].text, 'hello');
+  for (let i = 0; i < 5; i++) {
+    response = await post(`/api/rooms/${host.code}/action`, { token: guest.token, type: 'chat', text: 'burst ' + i });
+    assert.equal(response.status, 200);
+  }
+  response = await post(`/api/rooms/${host.code}/action`, { token: guest.token, type: 'chat', text: 'rate limited' });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('retry-after'), '10');
   response = await post(`/api/rooms/${host.code}/resume`, { token: guest.token });
   assert.equal((await response.json()).participantId, guest.participantId);
   response = await post(`/api/rooms/${host.code}/action`, { token: guest.token, type: 'enqueue', videoId: 'https://music.youtube.com/watch?v=M7lc1UVf-VE' });
