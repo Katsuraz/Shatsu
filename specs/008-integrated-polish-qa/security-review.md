@@ -13,7 +13,7 @@
 - Track parsing, text bounds and provider IDs are validated by the server.
 - The Android foreground playback service accepts HTTPS server URLs and only Audius track IDs; it does not use YouTube or Spotify media URLs.
 - Android WebView disables file-system access, content-provider URL access and mixed content. External main-frame navigation is handed to the system browser.
-- The Android file chooser now checks the current main-frame origin against the configured Shatsu origin, requests only content:// URIs from the system picker, and cancels pending callbacks on activity destruction.
+- The Android file chooser now checks the current main-frame origin against the configured Shatsu origin, requests only content:// URIs from the system picker, verifies each URI can be opened through ContentResolver before passing it to WebView, and cancels pending callbacks on activity destruction.
 - Music Timeline, Karaoke and Audio Studio source modules contain no network transport. Timeline export contains only documented local playback records.
 
 ## Residual risks and limitations
