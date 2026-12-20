@@ -214,3 +214,14 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Updated the feature spec, clarifications, plan, tasks, requirements checklist, and analysis. Cross-artifact review now has no unresolved format/budget decision.
 - Remaining release evidence: Android WebView playback/decode behavior and desktop browser behavior must be validated in the single consolidated QA pass. This batch changed specifications only; no runtime code, audio assets, or app build were produced.
 - Current gate: ready for implementation of the manifest and playback abstraction, with synthesis retained as the baseline/fallback.
+
+
+## Sound asset pipeline implementation checkpoint
+
+- Completed Spec Kit tasks T001–T004 on `feature/spec-kit-adoption`.
+- Added source-neutral `synth` descriptors to all nine stable cue catalog entries.
+- Added `public/sound-asset-manifest.js` with strict validation for catalog IDs, duplicates, local allowlisted WAV paths, WAV MIME/PCM metadata, 22.05 kHz mono 16-bit constraints, 128 KiB / 500 ms budgets, and approved provenance/license fields.
+- Added `public/sound-assets.json` as an intentionally empty manifest. No recorded asset is approved or shipped; synthesized Web Audio remains the active source.
+- Added `tests/sound-asset-manifest.test.js` for empty/valid manifests and invalid IDs, duplicate IDs, unsafe paths, provenance, metadata, and limits.
+- Updated `npm run check` to syntax-check the validator. `npm test` automatically discovers the new test file.
+- Tests have not yet been executed in this GitHub-only editing pass. Do not treat implementation as runtime-verified; the next stage is source resolution/playback integration (T005–T009), then full automated verification and browser/Android QA.
