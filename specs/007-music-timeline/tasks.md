@@ -22,5 +22,5 @@
 
 ## Verification
 - [x] T015 Complete privacy, storage, accessibility and provider-policy review.
-- [ ] T016 Run consolidated syntax checks and automated tests.
-- [ ] T017 Record exact CI evidence; defer browser/Android/two-listener QA to R6.
+- [x] T016 Run consolidated syntax checks and automated tests.
+- [x] T017 Record exact CI evidence; defer browser/Android/two-listener QA to R6.
