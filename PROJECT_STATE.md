@@ -192,3 +192,14 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Page exit now stops and clears tracked voices, clears cue-throttle timestamps, and closes the audio context.
 - This is source-level validation only. Real browser autoplay behavior, timing under rapid events, and two-listener Android/desktop behavior remain untested until the consolidated QA stage.
 - Commit: 71feb4dc015db4c326bd145e54d3c70ade613c03.
+
+## Spec Kit adoption — 2026-12-21
+
+- Created a separate adoption branch, `feature/spec-kit-adoption`, from `feature/sound-studio` so the existing implementation branch remains untouched.
+- Added a project constitution at `.specify/memory/constitution.md`, based on existing repository guardrails rather than invented standards.
+- Started the first bounded Spec Kit feature, `001-sound-asset-pipeline`, for the next planned Sound Studio evolution. Artifacts include `spec.md`, `clarifications.md`, `plan.md`, `tasks.md`, `checklists/requirements.md`, and `analysis.md`.
+- Ran a cross-artifact consistency review: requirements map to plan, tasks, and verification. Two decisions remain open before implementation is finalized: exact audio encoding/format and final per-asset size/duration budgets.
+- No implementation code or audio assets were changed in this adoption batch. No user-facing build was created.
+- **Important tooling distinction:** the Spec Kit workflow and artifact conventions are being applied to the GitHub branch. The `specify` CLI has not been run in a repository workspace, so this branch does not yet contain CLI-generated integration command files or the full `.specify/templates` scaffold. Do not describe the CLI as installed or initialized.
+- Spec Kit's existing-project guidance recommends a reviewable branch, project guardrails, and a bounded first change; it also warns that `--force` can replace managed files. See the [official existing-project guide](https://github.github.com/spec-kit/how-to/existing-projects.html).
+- Current gate: specification and plan drafted; implementation remains paused pending the open technical selections and user's existing grouped-build workflow.
