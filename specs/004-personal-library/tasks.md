@@ -14,4 +14,4 @@
 - [x] T009 Add import preview, Replace/Merge restore and failure-safe persistence.
 - [x] T010 Add storage-change handling and UI state refresh.
 - [x] T011 Add model acceptance coverage for invalid/unsupported restore and failed Merge writes; preserve host/guest room action permissions. UI behavior remains covered by source review and is reserved for consolidated browser/Android runtime QA because the repository has no DOM test harness.
-- [ ] T012 Run consolidated CI verification and update project state.
+- [x] T012 Run consolidated CI verification and update project state. Shatsu CI passed on the latest R2 code commit; desktop/Android runtime QA remains deferred.
