@@ -1,4 +1,4 @@
-export const SHATSU_ROUTES = Object.freeze(['home', 'listen', 'discover', 'library', 'room', 'settings']);
+export const SHATSU_ROUTES = Object.freeze(['home', 'listen', 'discover', 'library', 'timeline', 'room', 'settings']);
 const ROUTE_SET = new Set(SHATSU_ROUTES);
 
 export function normalizeRoute(value, hasRoom = false) {
