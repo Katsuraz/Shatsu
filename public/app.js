@@ -5,6 +5,7 @@ import { initLibraryUI } from './library-ui.js';
 import { createNavigation } from './navigation.js';
 import { RoomRecoveryController } from './room-recovery.js';
 import { initKaraokeUI } from './karaoke-ui.js';
+import { initAudioStudioUI } from './audio-studio-ui.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -610,6 +611,7 @@ initDiscovery({
   armPlayback: () => { userEnabledPlayback = true; dom.start.hidden = true; }
 });
 initLibraryUI({ act, isHost, getState: () => state, showToast });
+initAudioStudioUI();
 navigation.start();
 loadYouTubeApi();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
