@@ -2,6 +2,7 @@ export const MUSIC_TIMELINE_STORAGE_KEY = 'shatsu.musicTimeline.v1';
 export const MUSIC_TIMELINE_VERSION = 1;
 export const MUSIC_TIMELINE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 export const MUSIC_TIMELINE_MAX_EVENTS = 1000;
+export const MUSIC_TIMELINE_MIN_PLAY_MS = 15000;
 export const MUSIC_TIMELINE_MAX_TRACKS = 500;
 const PROVIDERS = new Set(['youtube', 'audius', 'spotify']);
 const ARTWORK_HOSTS = new Set(['i.ytimg.com', 'i.scdn.co']);
@@ -56,9 +57,10 @@ export function normalizeTimelineEvents(input, now = Date.now()) {
   return result;
 }
 
-export function loadTimeline(storage = globalThis.localStorage, now = Date.now()) {
+export function loadTimeline(storage, now = Date.now()) {
   try {
-    const raw = storage?.getItem(MUSIC_TIMELINE_STORAGE_KEY);
+    const target = storage ?? globalThis.localStorage;
+    const raw = target?.getItem(MUSIC_TIMELINE_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.version !== MUSIC_TIMELINE_VERSION || !Array.isArray(parsed.events)) return [];
@@ -66,10 +68,11 @@ export function loadTimeline(storage = globalThis.localStorage, now = Date.now()
   } catch { return []; }
 }
 
-export function saveTimeline(events, storage = globalThis.localStorage, now = Date.now()) {
+export function saveTimeline(events, storage, now = Date.now()) {
   const normalized = normalizeTimelineEvents(events, now);
   try {
-    storage?.setItem(MUSIC_TIMELINE_STORAGE_KEY, JSON.stringify({ version: MUSIC_TIMELINE_VERSION, events: normalized }));
+    const target = storage ?? globalThis.localStorage;
+    target?.setItem(MUSIC_TIMELINE_STORAGE_KEY, JSON.stringify({ version: MUSIC_TIMELINE_VERSION, events: normalized }));
     return true;
   } catch { return false; }
 }
@@ -87,8 +90,8 @@ export function removeTimelineTrack(events, provider, trackId, now = Date.now())
   return normalizeTimelineEvents((Array.isArray(events) ? events : []).filter(item => timelineTrackKey(item?.provider, item?.trackId) !== key), now);
 }
 
-export function clearTimeline(storage = globalThis.localStorage) {
-  try { storage?.removeItem(MUSIC_TIMELINE_STORAGE_KEY); return true; }
+export function clearTimeline(storage) {
+  try { const target = storage ?? globalThis.localStorage; target?.removeItem(MUSIC_TIMELINE_STORAGE_KEY); return true; }
   catch { return false; }
 }
 
