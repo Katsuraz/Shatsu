@@ -129,6 +129,9 @@ export class SpotifyController {
         artist: sameTrack ? (current.item.artists || []).map(artist => artist.name).join(', ') : '',
         artwork: sameTrack ? (current.item.album?.images || []).find(image => /^https:\/\/i\.scdn\.co\//.test(image.url || ''))?.url || '' : '',
         playing: Boolean(sameTrack && current.is_playing === true),
+        ended: Boolean(sameTrack && current.is_playing !== true
+          && Number(current.item.duration_ms) > 0
+          && Number(current.progress_ms) >= Number(current.item.duration_ms) - 1000),
         positionSeconds: sameTrack ? Math.max(0, Number(current.progress_ms) || 0) / 1000 : 0,
         durationSeconds: sameTrack ? Math.max(0, Number(current.item.duration_ms) || 0) / 1000 : 0
       });
