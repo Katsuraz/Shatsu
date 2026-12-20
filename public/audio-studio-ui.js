@@ -55,6 +55,7 @@ export function initAudioStudioUI() {
     syncControls();
   }
   preset.addEventListener('change', () => {
+    if (!AUDIO_STUDIO_PRESETS[preset.value]) { syncControls(); return; }
     settings = normalizeAudioSettings({ ...AUDIO_STUDIO_PRESETS[preset.value], preset: preset.value, order: settings.order });
     originalMode = false;
     apply();
@@ -70,9 +71,7 @@ export function initAudioStudioUI() {
   ab.addEventListener('click', () => {
     originalMode = !originalMode;
     session.setABMode(originalMode ? 'original' : 'processed');
-    settings = normalizeAudioSettings({ ...settings, bypass: originalMode });
-    saveAudioSettings(settings);
-    syncControls();
+    ab.textContent = originalMode ? 'A/B: Original' : 'A/B: Processed';
   });
   function move(direction) {
     const index = settings.order.indexOf(order.value);
@@ -96,13 +95,13 @@ export function initAudioStudioUI() {
       result.audio.controls = true;
       result.audio.setAttribute('aria-label', 'Local Audio Studio preview');
       hasLoadedFile = true;
-      exportButton.disabled = true;
+      exportButton.disabled = !exportSupport.supported.includes('audio/wav');
       apply(false);
       status.textContent = `Loaded locally · ${Math.floor(result.duration)} seconds · audio is not uploaded or shared.`;
     } catch (error) { hasLoadedFile = false; exportButton.disabled = true; status.textContent = error.message; preview.replaceChildren(); }
   });
   const exportSupport = detectAudioExportSupport();
-  exportButton.disabled = !exportSupport.supported.includes('audio/wav');
+  exportButton.disabled = true;
   exportButton.title = exportButton.disabled ? 'WAV export is not supported by this device.' : 'Render the processed local file as a 16-bit PCM WAV.';
   exportButton.addEventListener('click', async () => {
     if (exportButton.disabled || !hasLoadedFile) return;
