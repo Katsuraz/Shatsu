@@ -1,10 +1,10 @@
 # R6 — Integrated Polish and Consolidated QA Tasks
 
 ## Source and security audit
-- [ ] T001 Review route ownership and R1–R5 integration for duplicate/hidden controls and state leaks.
-- [ ] T002 Review server room authorization, SSE, request limits, abuse controls and volatile room lifecycle.
-- [ ] T003 Review Android JavaScript bridge exposure, external navigation and cleartext policy.
-- [ ] T004 Review local file/lyrics/audio/history data boundaries and export contents.
+- [x] T001 Review route ownership and R1–R5 integration for duplicate/hidden controls and state leaks.
+- [x] T002 Review server room authorization, SSE, request limits, abuse controls and volatile room lifecycle.
+- [x] T003 Review Android JavaScript bridge exposure, external navigation and cleartext policy.
+- [x] T004 Review local file/lyrics/audio/history data boundaries and export contents.
 
 ## Android integration
 - [x] T005 Add Android WebView system file picker support for local LRC/TXT and audio imports.
