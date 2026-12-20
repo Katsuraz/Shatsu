@@ -118,15 +118,16 @@ test('playlists and their tracks can be reordered with stable identity', () => {
   assert.deepEqual(library.data.playlists.map(p => p.name), ['Third', 'First', 'Second']);
   assert.equal(library.movePlaylist(third, 0), false);
   assert.throws(() => library.movePlaylist('missing', 0), /not found/);
-  const [playlist] = library.data.playlists;
-  library.addToPlaylist(playlist.id, youtube);
-  library.addToPlaylist(playlist.id, spotify);
-  library.addToPlaylist(playlist.id, audius);
-  assert.equal(library.moveInPlaylist(playlist.id, audius, 0), true);
-  assert.deepEqual(playlist.songs.map(trackKey), [trackKey(audius), trackKey(youtube), trackKey(spotify)]);
-  assert.equal(library.moveInPlaylist(playlist.id, audius, 0), false);
-  assert.throws(() => library.moveInPlaylist(playlist.id, { provider: 'bad' }, 0), /not found/);
-  assert.throws(() => library.moveInPlaylist(playlist.id, youtube, 99), /position/);
+  const playlistId = library.data.playlists[0].id;
+  library.addToPlaylist(playlistId, youtube);
+  library.addToPlaylist(playlistId, spotify);
+  library.addToPlaylist(playlistId, audius);
+  assert.equal(library.moveInPlaylist(playlistId, audius, 0), true);
+  const orderedPlaylist = library.data.playlists.find(item => item.id === playlistId);
+  assert.deepEqual(orderedPlaylist.songs.map(trackKey), [trackKey(audius), trackKey(youtube), trackKey(spotify)]);
+  assert.equal(library.moveInPlaylist(playlistId, audius, 0), false);
+  assert.throws(() => library.moveInPlaylist(playlistId, { provider: 'bad' }, 0), /not found/);
+  assert.throws(() => library.moveInPlaylist(playlistId, youtube, 99), /position/);
 });
 
 test('merge import preserves existing likes and playlists without duplicate tracks', () => {
