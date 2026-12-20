@@ -24,14 +24,14 @@ Introduce a source-neutral playback layer beneath the existing Sound Studio cue 
 ### Playback service
 - Centralize source selection and playback behind the existing `play(id, force)` path.
 - Preserve master/category/event gain and enablement behavior.
-- Apply per-cue pitch to synthesis; only apply pitch to file-backed media if the chosen browser implementation supports it consistently and acceptance tests can verify it. Otherwise document pitch as synthesis-only until a reliable implementation is selected.
+- Decode approved WAV assets with `AudioContext.decodeAudioData()` and cache the resulting `AudioBuffer`. Play each instance with a fresh `AudioBufferSourceNode`. Apply the existing pitch setting through `playbackRate`; document that this alters speed/duration as well as pitch.
 - Keep a bounded voice registry and deterministic cleanup for both oscillator and media-element sources.
 - On asset load/decode/play failure, report a non-fatal diagnostic and use the cue's synthesis fallback when defined.
 - Preserve user-gesture/autoplay handling. Never attempt to unlock audio by playing unexpectedly.
 
 ### Asset policy and validation
 - Allow only relative paths beneath the approved local asset directory.
-- Set an initial per-file size budget of 128 KiB and duration target of at most 500 ms; confirm actual encoding and budgets with generated/selected assets before merging.
+- Use RIFF/WAVE uncompressed PCM, mono, 16-bit, 22.05 kHz. Enforce a maximum file size of 128 KiB and maximum duration of 500 ms. The raw PCM payload for a maximum-duration cue is approximately 22.05 KiB before the small WAV header, comfortably below the file cap.
 - Validate manifest keys against catalog IDs, reject duplicate keys, reject traversal/absolute/remote paths, and require complete provenance for any entry marked approved.
 - Exclude assets with unknown license or redistribution rights.
 
@@ -39,6 +39,15 @@ Introduce a source-neutral playback layer beneath the existing Sound Studio cue 
 - Do not change the version 2 settings schema or existing cue IDs/categories/presets.
 - Do not alter room events, server APIs, provider players, or room synchronization.
 - Keep synthesis definitions for all existing cues so the app continues to function with an empty asset manifest.
+
+## Format decision and evidence
+
+- Selected format: RIFF/WAVE PCM, mono, 16-bit, 22.05 kHz.
+- Limits: 128 KiB and 500 ms per file.
+- Rationale: predictable uncompressed short-cue decoding and no lossy codec dependency; the raw 500 ms PCM payload is about 22.05 KiB. The file cap leaves headroom for headers and encoding validation.
+- Web Audio support evidence: MDN describes `decodeAudioData()` as widely available and designed to decode complete file data into an `AudioBuffer`; `AudioBufferSourceNode` is designed for short in-memory assets and exposes `playbackRate` for speed/pitch changes.
+- Sources: https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData ; https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode ; https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/playbackRate
+- Limitation: this evidence covers browser APIs, not every embedded Android WebView build. Consolidated Android runtime QA remains mandatory.
 
 ## Risks and mitigations
 
