@@ -43,6 +43,19 @@ test('room creation, joining, host authority, queue, chat, playback timestamps',
   assert.throws(() => store.get(host.code), e => e.status === 404);
 });
 
+
+test('participant-scoped action and chat rate limits return 429 without affecting other listeners', () => {
+  let clock = 10_000;
+  const store = new RoomStore({ now: () => clock });
+  const host = store.create('DJ');
+  const guest = store.join(host.code, 'Friend');
+  for (let i = 0; i < 6; i++) store.action(host.code, guest.token, { type: 'chat', text: 'hello ' + i });
+  assert.throws(() => store.action(host.code, guest.token, { type: 'chat', text: 'seventh' }), error => error.status === 429);
+  assert.doesNotThrow(() => store.action(host.code, host.token, { type: 'chat', text: 'separate participant bucket' }));
+  clock += 10001;
+  assert.doesNotThrow(() => store.action(host.code, guest.token, { type: 'chat', text: 'window expired' }));
+});
+
 test('HTTP create/join/action/authorization and static frontend', async t => {
   const server = createShatsuServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
