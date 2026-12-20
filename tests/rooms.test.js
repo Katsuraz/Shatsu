@@ -73,7 +73,12 @@ test('HTTP create/join/action/authorization and static frontend', async t => {
   response = await fetch(base + '/api/rooms/AAAAAAAA/events');
   assert.equal(response.status, 404);
   const controller = new AbortController();
-  const eventStream = await fetch(base + `/api/rooms/${host.code}/events`, { signal: controller.signal });
+  const anonymousStream = await fetch(base + `/api/rooms/${host.code}/events`);
+  assert.equal(anonymousStream.status, 401);
+  const guestStream = await fetch(base + `/api/rooms/${host.code}/events?token=${encodeURIComponent(guest.token)}`);
+  assert.equal(guestStream.status, 200);
+  await guestStream.body.cancel();
+  const eventStream = await fetch(base + `/api/rooms/${host.code}/events?token=${encodeURIComponent(host.token)}`, { signal: controller.signal });
   assert.equal(eventStream.status, 200);
   assert.match(eventStream.headers.get('content-type'), /text\/event-stream/);
   const reader = eventStream.body.getReader();
