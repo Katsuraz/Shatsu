@@ -1,5 +1,17 @@
 // Shatsu's original local music library; no third-party application source reused.
-const STORAGE_KEY = 'shatsu.library.v1';
+const STORAGE_KEY = 'shatsu.library.v2';
+const LEGACY_STORAGE_KEY = 'shatsu.library.v1';
+const ARTWORK_HOSTS = new Set(['i.ytimg.com', 'i.scdn.co']);
+
+export function cleanArtwork(input) {
+  if (typeof input !== 'string' || input.length > 2048) return '';
+  try {
+    const url = new URL(input);
+    if (url.protocol !== 'https:' || !ARTWORK_HOSTS.has(url.hostname.toLowerCase())
+      || url.username || url.password || url.port) return '';
+    return url.href;
+  } catch { return ''; }
+}
 const MAX_FAVORITES = 250;
 const MAX_PLAYLISTS = 20;
 const MAX_SONGS = 200;
@@ -17,7 +29,8 @@ export function cleanTrack(input) {
     provider,
     ...(provider === 'youtube' ? { videoId: id } : { trackId: id }),
     title: String(input.title || 'Untitled song').trim().slice(0, 100) || 'Untitled song',
-    artist: String(input.artist || '').trim().slice(0, 80)
+    artist: String(input.artist || '').trim().slice(0, 80),
+    ...(cleanArtwork(input.image) ? { image: cleanArtwork(input.image) } : {})
   };
 }
 export function trackKey(track) {
@@ -37,7 +50,7 @@ export function normalizeLibrary(input) {
   const raw = input && typeof input === 'object' ? input : {};
   const usedIds = new Set();
   return {
-    version: 1,
+    version: 2,
     favorites: dedupe(raw.favorites, MAX_FAVORITES),
     playlists: (Array.isArray(raw.playlists) ? raw.playlists : []).slice(0, MAX_PLAYLISTS)
       .map((p, i) => {
@@ -52,8 +65,18 @@ export function normalizeLibrary(input) {
 export class MusicLibrary {
   constructor(storage) {
     this.storage = storage;
-    try { this.data = normalizeLibrary(JSON.parse(storage?.getItem(STORAGE_KEY) || '{}')); }
-    catch { this.data = normalizeLibrary({}); }
+    let raw = null;
+    let legacy = false;
+    try {
+      const current = storage?.getItem(STORAGE_KEY);
+      if (current) raw = JSON.parse(current);
+      else {
+        const previous = storage?.getItem(LEGACY_STORAGE_KEY);
+        if (previous) { raw = JSON.parse(previous); legacy = true; }
+      }
+    } catch { raw = null; }
+    this.data = normalizeLibrary(raw || {});
+    if (legacy) this.persist();
   }
   persist() {
     try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
@@ -114,7 +137,7 @@ export class MusicLibrary {
     if (typeof raw !== 'string' || raw.length > 500000) throw new Error('Invalid library backup.');
     let decoded;
     try { decoded = JSON.parse(raw); } catch { throw new Error('Not a valid Shatsu library file.'); }
-    if (!decoded || decoded.version !== 1) throw new Error('Unsupported library backup version.');
+    if (!decoded || ![1, 2].includes(decoded.version)) throw new Error('Unsupported library backup version.');
     this.data = normalizeLibrary(decoded);
     this.persist();
   }
