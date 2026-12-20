@@ -292,7 +292,7 @@ public final class MainActivity extends Activity {
                     pendingFileChooserParams = null;
                     callback.onReceiveValue(null);
                     Toast.makeText(MainActivity.this, "The file picker could not be opened.", Toast.LENGTH_LONG).show();
-                    return false;
+                    return true;
                 }
             }
 
