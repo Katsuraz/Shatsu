@@ -275,7 +275,7 @@ body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:flex}
 .karaoke-panel{--karaoke-font-size:26px;margin-top:16px;padding:19px;border:1px solid #494057;border-radius:20px;background:linear-gradient(145deg,#211b2c,#171722);color:#f7f1ff}
 .karaoke-heading,.karaoke-actions,.karaoke-import-row,.karaoke-controls,.karaoke-offset{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .karaoke-heading{justify-content:space-between}.karaoke-heading h2{font:800 1.35rem Outfit,system-ui;margin:4px 0}
-.karaoke-actions button,.karaoke-offset button{border:1px solid #625274;border-radius:9px;background:#30263d;color:#eee2ff;padding:8px 11px;font:700 .75rem inherit;min-height:36px}
+.karaoke-actions button,.karaoke-offset button{border:1px solid #625274;border-radius:9px;background:#30263d;color:#eee2ff;padding:8px 11px;font:inherit;font-size:.75rem;font-weight:700;min-height:36px}
 .karaoke-import-row{justify-content:space-between;margin:12px 0;color:#b9aec9;font-size:.75rem}
 .karaoke-import{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:10px;background:#c9a4f5;color:#20142e;font-weight:800;cursor:pointer}
 .karaoke-import input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
