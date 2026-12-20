@@ -135,7 +135,7 @@ async function measureServerTime() {
 }
 function connectEvents() {
   if (events) events.close();
-  events = new EventSource(`/api/rooms/${credentials.code}/events`);
+  events = new EventSource(`/api/rooms/${credentials.code}/events?token=${encodeURIComponent(credentials.token)}`);
   events.addEventListener('state', event => {
     try {
       const next = JSON.parse(event.data);
