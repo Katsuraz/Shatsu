@@ -17,8 +17,8 @@ test('missing or invalid playback data safely maps to zero', () => {
 test('seek and pause snapshots immediately recompute the active lyric', () => {
   const timeline = new KaraokeTimeline();
   timeline.setLyrics(parseLyrics('[00:01]First\n[00:05]Second'));
-  assert.equal(timeline.setPlayback({ position: 2, updatedAt: 1000, playing: true }, 0).index, 0);
-  assert.equal(timeline.setPlayback({ position: 5, updatedAt: 2000, playing: false }, 0).index, 1);
+  assert.equal(timeline.setPlayback({ position: 2, updatedAt: 1000, playing: true }, 0, 2000).index, 0);
+  assert.equal(timeline.setPlayback({ position: 5, updatedAt: 2000, playing: false }, 0, 2000).index, 1);
   assert.equal(timeline.update(9000).positionMs, 5000);
 });
 
