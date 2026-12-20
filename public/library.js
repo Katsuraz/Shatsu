@@ -63,7 +63,8 @@ export function normalizeLibrary(input) {
       .map((p, i) => {
         let id = typeof p?.id === 'string' && /^[a-z0-9-]{1,50}$/i.test(p.id) && !usedIds.has(p.id)
           ? p.id : 'import-' + (i + 1);
-        while (usedIds.has(id)) id = 'import-' + (i + 1) + '-' + usedIds.size;
+        let suffix = 1;
+        while (usedIds.has(id)) id = 'import-' + (i + 1) + '-' + suffix++;
         usedIds.add(id);
         return { id, name: String(p?.name || 'Playlist').trim().slice(0, 40) || 'Playlist',
           songs: dedupe(p?.songs, MAX_SONGS) };
