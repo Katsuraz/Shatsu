@@ -595,3 +595,11 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Both `npm run check` and `npm test` passed. This includes the Android file-picker source contract, R5 playback/history tests, server action rate-limit tests and the HTTP Retry-After assertion.
 - The tested commit includes the Android readable-content-URI guard and all current source/test changes. Subsequent updates, if any, must trigger another exact-head run.
 - R6 T011 is complete. Android Gradle compilation and manual desktop/Android/two-listener verification remain open.
+
+
+## 29. R6 consolidated runtime QA preparation
+
+- Added `specs/008-integrated-polish-qa/runtime-qa-matrix.md`, a single end-to-end checklist covering navigation, two-listener room synchronization/recovery, YouTube/Audius/Spotify playback, Library migration, Karaoke, Audio Studio, Sound Studio, Music Timeline, Android file selection/WebView lifecycle, accessibility and final regression.
+- The matrix explicitly separates Node CI and Android compilation from real browser/device/two-listener evidence, and includes a result-recording format.
+- R6 T016 (prepare the consolidated matrix) is complete. Runtime execution remains pending; no APK build was triggered, consistent with the existing authorization gate.
+- Documentation commit: 5be6c63e1f328a097e9c915db344094307328f40.
