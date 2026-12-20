@@ -13,6 +13,7 @@ export const AUDIO_STUDIO_PRESETS = Object.freeze({
   Clear: Object.freeze({ gain: 1, low: -2, mid: 2, high: 3, threshold: -12, ratio: 2, limiter: -1 }),
   Soft: Object.freeze({ gain: .85, low: 1, mid: -1, high: -2, threshold: -20, ratio: 3, limiter: -2 })
 });
+const EFFECT_ORDER = Object.freeze(['gain', 'low', 'mid', 'high', 'compressor', 'limiter']);
 const clamp = (value, min, max, fallback) => Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
 
 export function validateAudioFile(file, metadata = {}) {
@@ -46,7 +47,8 @@ export function normalizeAudioSettings(input) {
     high: clamp(source.high, -12, 12, defaults.high),
     threshold: clamp(source.threshold, -40, 0, defaults.threshold),
     ratio: clamp(source.ratio, 1, 20, defaults.ratio),
-    limiter: clamp(source.limiter, -6, 0, defaults.limiter)
+    limiter: clamp(source.limiter, -6, 0, defaults.limiter),
+    order: Array.isArray(source.order) ? [...new Set(source.order.filter(id => EFFECT_ORDER.includes(id))), ...EFFECT_ORDER.filter(id => !source.order.includes(id))] : [...EFFECT_ORDER]
   };
 }
 
@@ -133,6 +135,10 @@ export class LocalAudioStudio {
     n.compressor.threshold.value = s.bypass ? 0 : s.threshold;
     n.compressor.ratio.value = s.bypass ? 1 : s.ratio;
     n.limiter.threshold.value = s.bypass ? 0 : s.limiter;
+    for (const node of Object.values(n)) { try { node.disconnect(); } catch {} }
+    let previous = n.source;
+    for (const id of s.order) { previous.connect(n[id]); previous = n[id]; }
+    previous.connect(this.context.destination);
     return s;
   }
 
