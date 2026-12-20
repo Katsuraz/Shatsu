@@ -1,14 +1,14 @@
 export const SOUND_CATEGORIES=Object.freeze([{id:'interface',name:'Interface'},{id:'playback',name:'Playback'},{id:'room',name:'Room activity'},{id:'chat',name:'Chat'},{id:'notifications',name:'Notifications'}]);
 export const SOUND_CATALOG=Object.freeze([
-{id:'click',name:'Soft click',category:'interface',wave:'sine',start:620,end:460,duration:.045},
-{id:'confirm',name:'Warm confirm',category:'interface',wave:'sine',start:520,end:780,duration:.12},
-{id:'track',name:'Track change',category:'playback',wave:'triangle',start:440,end:660,duration:.18},
-{id:'play',name:'Playback started',category:'playback',wave:'sine',start:480,end:760,duration:.13},
-{id:'pause',name:'Playback paused',category:'playback',wave:'triangle',start:620,end:420,duration:.11},
-{id:'join',name:'Friend joined',category:'room',wave:'sine',start:520,end:880,duration:.2},
-{id:'leave',name:'Friend left',category:'room',wave:'triangle',start:660,end:440,duration:.16},
-{id:'message',name:'New message',category:'chat',wave:'triangle',start:680,end:540,duration:.09},
-{id:'notice',name:'Notice',category:'notifications',wave:'sine',start:740,end:520,duration:.14}
+{id:'click',name:'Soft click',category:'interface',source:Object.freeze({type:'synth'}),wave:'sine',start:620,end:460,duration:.045},
+{id:'confirm',name:'Warm confirm',category:'interface',source:Object.freeze({type:'synth'}),wave:'sine',start:520,end:780,duration:.12},
+{id:'track',name:'Track change',category:'playback',source:Object.freeze({type:'synth'}),wave:'triangle',start:440,end:660,duration:.18},
+{id:'play',name:'Playback started',category:'playback',source:Object.freeze({type:'synth'}),wave:'sine',start:480,end:760,duration:.13},
+{id:'pause',name:'Playback paused',category:'playback',source:Object.freeze({type:'synth'}),wave:'triangle',start:620,end:420,duration:.11},
+{id:'join',name:'Friend joined',category:'room',source:Object.freeze({type:'synth'}),wave:'sine',start:520,end:880,duration:.2},
+{id:'leave',name:'Friend left',category:'room',source:Object.freeze({type:'synth'}),wave:'triangle',start:660,end:440,duration:.16},
+{id:'message',name:'New message',category:'chat',source:Object.freeze({type:'synth'}),wave:'triangle',start:680,end:540,duration:.09},
+{id:'notice',name:'Notice',category:'notifications',source:Object.freeze({type:'synth'}),wave:'sine',start:740,end:520,duration:.14}
 ]);
 const CATEGORY_IDS=new Set(SOUND_CATEGORIES.map(x=>x.id)),EVENT_IDS=new Set(SOUND_CATALOG.map(x=>x.id));
 const clamp=(v,min,max,fallback)=>{const n=typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;};
