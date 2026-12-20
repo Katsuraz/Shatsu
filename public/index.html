@@ -63,6 +63,20 @@
           <div class="sync-status"><span class="pulse-dot"></span><span id="sync-text">Waiting for a song</span></div>
           <button class="enable-audio" id="enable-audio" hidden>▶ Tap to start listening</button>
         </div>
+        <section id="karaoke-panel" class="karaoke-panel" aria-labelledby="karaoke-heading">
+          <div class="karaoke-heading">
+            <div><span class="eyebrow small">SING ALONG</span><h2 id="karaoke-heading">Karaoke</h2></div>
+            <div class="karaoke-actions"><button type="button" id="karaoke-compact" aria-pressed="false">Compact</button><button type="button" id="karaoke-fullscreen">Full screen</button></div>
+          </div>
+          <div class="karaoke-import-row"><label class="karaoke-import" for="karaoke-file">Import lyrics (.lrc or .txt)<input id="karaoke-file" type="file" accept=".lrc,.txt,text/plain"></label><span id="karaoke-status" role="status" aria-live="polite">Lyrics stay on this device. They are not shared with the room.</span></div>
+          <div id="karaoke-lines" class="karaoke-lines" aria-live="off"><p class="karaoke-placeholder">Import an .lrc or .txt file to begin.</p></div>
+          <div class="karaoke-controls">
+            <label>Text size <input id="karaoke-font-size" type="range" min="18" max="42" value="26"></label>
+            <label><input id="karaoke-auto-scroll" type="checkbox" checked> Auto-scroll</label>
+            <label><input id="karaoke-contrast" type="checkbox"> High contrast</label>
+            <div class="karaoke-offset"><span>Sync offset <strong id="karaoke-offset">0.0s</strong></span><button type="button" id="karaoke-offset-down" aria-label="Lyrics 0.5 seconds earlier">−0.5s</button><button type="button" id="karaoke-offset-up" aria-label="Lyrics 0.5 seconds later">+0.5s</button><button type="button" id="karaoke-offset-reset">Reset</button></div>
+          </div>
+        </section>
         <nav class="room-nav" aria-label="Room sections">
           <button type="button" data-route="listen">Listen</button><button type="button" data-route="discover">Discover</button><button type="button" data-route="library">Library</button><button type="button" data-route="room">Room</button><button type="button" data-route="settings">Settings</button>
         </nav>
