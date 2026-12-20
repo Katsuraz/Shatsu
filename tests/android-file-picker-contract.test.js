@@ -9,7 +9,8 @@ test('Android WebView exposes a system document picker for local files', async (
   assert.match(source, /Intent\.CATEGORY_OPENABLE/);
   assert.match(source, /Intent\.EXTRA_MIME_TYPES/);
   assert.match(source, /FileChooserParams\.MODE_OPEN_MULTIPLE/);
-  assert.match(source, /params\.parseResult\(resultCode, data\)/);
+  assert.match(source, /params\.createIntent\(\)/);
+  assert.match(source, /WebChromeClient\.FileChooserParams\.parseResult\(resultCode, data\)/);
   assert.match(source, /\"content\"\.equalsIgnoreCase\(uri\.getScheme\(\)\)/);
   assert.match(source, /page\.getHost\(\)\.equalsIgnoreCase\(trusted\.getHost\(\)\)/);
   assert.match(source, /fileChooserCallback\.onReceiveValue\(null\)/);
