@@ -10,14 +10,23 @@ export class PlaybackObserver {
     this.minPlayMs = minPlayMs;
     this.clock = clock;
     this.session = null;
+    this.ignoredKey = null;
     this.sequence = 0;
   }
 
   observe(snapshot, now = this.clock()) {
     const key = identity(snapshot);
-    if (!key) { this.finish(); return null; }
+    if (!key) { this.ignoredKey = null; this.finish(); return null; }
+    if (snapshot.ended === true) {
+      if (this.ignoredKey === key) this.ignoredKey = null;
+      this.finish();
+      return null;
+    }
+    if (this.ignoredKey) {
+      if (this.ignoredKey === key) return null;
+      this.ignoredKey = null;
+    }
     const isAdvancingCandidate = snapshot.playing === true && Number.isFinite(snapshot.positionSeconds) && snapshot.positionSeconds >= 0;
-    if (snapshot.ended === true) { this.finish(); return null; }
     if (!this.session || this.session.key !== key) {
       this.finish();
       if (!isAdvancingCandidate) return null;
@@ -81,6 +90,12 @@ export class PlaybackObserver {
     if (finished?.qualified && !this.session.finalized) this.onQualified({ ...finished, finalized: true });
     this.session = null;
     return finished;
+  }
+
+  discardCurrent(track = null) {
+    const key = identity(track) || this.session?.key || '';
+    if (key) this.ignoredKey = key;
+    this.session = null;
   }
 
   reset() { return this.finish(); }
