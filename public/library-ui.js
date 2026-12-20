@@ -29,6 +29,8 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
   if (!root || !content || !note || !likeButton) return;
   let activeView = 'liked';
   let activePlaylistId = null;
+  let searchQuery = '';
+  let providerFilter = 'all';
   const safely = fn => { try { fn(); } catch (e) { showToast(e.message); } };
   const current = () => cleanTrack(getState()?.playback);
   const status = message => { note.textContent = message; };
@@ -49,8 +51,18 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     safely(() => showToast(library.addToPlaylist(playlist.id, song)
       ? 'Saved to ' + playlist.name : 'Already in that playlist.'));
   }
+  function matchesSong(song) {
+    const query = searchQuery.toLowerCase();
+    return (providerFilter === 'all' || song.provider === providerFilter)
+      && (!query || (song.title + ' ' + song.artist).toLowerCase().includes(query));
+  }
   function songRow(song, onRemove) {
     const row = elt('div', undefined, 'library-song');
+    if (song.image) {
+      const art = elt('img', undefined, 'library-song-art');
+      art.src = song.image; art.alt = ''; art.loading = 'lazy'; art.referrerPolicy = 'no-referrer';
+      row.append(art);
+    }
     const detail = elt('div', undefined, 'library-song-name');
     detail.append(elt('strong', song.title), elt('span', (song.artist ? song.artist + ' · ' : '') + song.provider));
     const buttons = elt('div', undefined, 'library-song-actions');
@@ -77,9 +89,9 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     content.replaceChildren();
     likeState();
     if (activeView === 'liked' || activeView === 'recent') {
-      const songs = activeView === 'liked' ? library.data.favorites : recentTracks();
-      status(activeView === 'liked' ? songs.length + ' liked songs · saved on this phone' : 'Your recent selections');
-      if (!songs.length) content.append(elt('p', activeView === 'liked' ? 'Tap ♡ on a song to save it.' : 'Play a song to build your history.', 'empty-list'));
+      const songs = (activeView === 'liked' ? library.data.favorites : recentTracks()).filter(matchesSong);
+      status(activeView === 'liked' ? songs.length + ' matching liked songs · saved on this phone' : songs.length + ' matching recent selections');
+      if (!songs.length) content.append(elt('p', searchQuery || providerFilter !== 'all' ? 'No songs match these filters.' : activeView === 'liked' ? 'Tap ♡ on a song to save it.' : 'Your recent selections will appear here.', 'empty-list'));
       else {
         content.append(btn(isHost() ? '▶ Play all' : '+ Queue all', () => batch(songs)));
         for (const song of songs) content.append(songRow(song, activeView === 'liked'
@@ -90,9 +102,10 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     const playlist = library.data.playlists.find(p => p.id === activePlaylistId);
     if (!playlist) {
       activePlaylistId = null;
-      status(library.data.playlists.length + ' saved playlists · stored on this phone');
-      if (!library.data.playlists.length) content.append(elt('p', 'Tap Create playlist to start.', 'empty-list'));
-      for (const p of library.data.playlists) {
+      const playlists = library.data.playlists.filter(p => p.name.toLowerCase().includes(searchQuery));
+      status(playlists.length + ' saved playlists · stored on this phone');
+      if (!playlists.length) content.append(elt('p', searchQuery ? 'No playlists match this search.' : 'Tap Create playlist to start.', 'empty-list'));
+      for (const p of playlists) {
         const row = elt('div', undefined, 'library-playlist-row');
         row.append(elt('strong', p.name + ' · ' + p.songs.length + ' songs'));
         row.append(btn('Open', () => { activePlaylistId = p.id; render(); }));
@@ -100,7 +113,8 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
       }
       return;
     }
-    status(playlist.name + ' · ' + playlist.songs.length + ' songs');
+    const visibleSongs = playlist.songs.filter(matchesSong);
+    status(playlist.name + ' · ' + visibleSongs.length + ' matching songs');
     const commands = elt('div', undefined, 'library-group-actions');
     commands.append(
       btn('← Back', () => { activePlaylistId = null; render(); }),
@@ -123,8 +137,8 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
       })
     );
     content.append(commands);
-    if (!playlist.songs.length) content.append(elt('p', 'Save a playing song or a song from search.', 'empty-list'));
-    for (const song of playlist.songs) content.append(songRow(song,
+    if (!visibleSongs.length) content.append(elt('p', playlist.songs.length ? 'No songs match these filters.' : 'Save a playing song or a song from search.', 'empty-list'));
+    for (const song of visibleSongs) content.append(songRow(song,
       t => library.removeFromPlaylist(playlist.id, t)));
   }
   for (const tab of document.querySelectorAll('[data-library-view]')) {
@@ -134,6 +148,14 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
       render();
     });
   }
+  $('library-search').addEventListener('input', event => {
+    searchQuery = event.target.value.trim().toLowerCase();
+    render();
+  });
+  $('library-provider-filter').addEventListener('change', event => {
+    providerFilter = event.target.value;
+    render();
+  });
   likeButton.addEventListener('click', () => {
     const song = current();
     if (!song) return;
