@@ -578,3 +578,11 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - The subsequent branch commit 47debfac864e45789de6b134c2abf825986eccc3 changed planning documentation only; no source or tests changed after the successful run.
 - R6 T008 is complete at source-review level; real screen-reader and assistive-technology verification remains in the runtime matrix.
 - R6 T011 is complete for the integrated source head. Android Gradle compilation, Android WebView file-picker behavior and physical-device QA are not covered by this Node CI workflow.
+
+
+## 27. R6 room action abuse controls and Android file validation
+
+- Added participant-scoped rate limits in RoomStore: 120 authenticated actions per 10 seconds and 6 chat messages per 10 seconds. Limits are per participant token, not IP, so shared NAT users do not share a bucket.
+- HTTP 429 responses include Retry-After: 10. Added deterministic RoomStore tests and HTTP response-header coverage. This does not solve unauthenticated room-create/join or catalog-search floods; those remain a documented proxy-aware rate-limit risk.
+- Android file chooser now uses WebChromeClient.FileChooserParams.createIntent() and the matching static parseResult() API, filters by the HTML input's accept types, verifies the page's exact scheme/host/effective port, accepts only content:// results and checks that each selected URI can be opened before passing it to WebView.
+- Node CI passed for the participant rate-limit implementation and HTTP 429 header test. The newest Android content-URI source-contract run is still in progress; no Android Gradle build has been run.
