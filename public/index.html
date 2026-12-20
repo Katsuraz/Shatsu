@@ -78,7 +78,7 @@
           </div>
         </section>
         <nav class="room-nav" aria-label="Room sections">
-          <button type="button" data-route="listen">Listen</button><button type="button" data-route="discover">Discover</button><button type="button" data-route="library">Library</button><button type="button" data-route="room">Room</button><button type="button" data-route="settings">Settings</button>
+          <button type="button" data-route="listen">Listen</button><button type="button" data-route="discover">Discover</button><button type="button" data-route="library">Library</button><button type="button" data-route="timeline">Timeline</button><button type="button" data-route="room">Room</button><button type="button" data-route="settings">Settings</button>
         </nav>
         <p class="route-announcement sr-only" data-route-status role="status" aria-live="polite"></p>
         <section class="discover-panel" data-route-panel="discover" aria-labelledby="discover-heading" aria-label="Choose music">
@@ -127,6 +127,20 @@
             </label>
             <span>Saved on this phone · No account needed</span>
           </div>
+        </section>
+        <section id="timeline-panel" class="music-timeline-panel" data-route-panel="timeline" aria-labelledby="timeline-heading" hidden>
+          <div class="timeline-heading"><div><span class="eyebrow small">YOUR LISTENING</span><h2 id="timeline-heading" tabindex="-1">Music Timeline</h2><p>Only tracks that actually played on this device appear here.</p></div><span class="chip subdued">ON THIS DEVICE</span></div>
+          <div class="timeline-toolbar">
+            <label for="timeline-provider">Provider <select id="timeline-provider"><option value="all">All providers</option><option value="youtube">YouTube</option><option value="audius">Audius</option><option value="spotify">Spotify</option></select></label>
+            <label for="timeline-range">Insights <select id="timeline-range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+            <button type="button" id="timeline-export">Export history</button><button type="button" id="timeline-clear" class="timeline-danger">Clear history</button>
+          </div>
+          <div id="timeline-insights" class="timeline-insights" aria-live="polite"></div>
+          <p id="timeline-status" class="timeline-status" role="status" aria-live="polite">Your listening history is private to this device.</p>
+          <div id="timeline-list" class="timeline-list"></div>
+          <dialog id="timeline-clear-dialog" class="timeline-dialog" aria-labelledby="timeline-clear-title">
+            <form method="dialog"><h3 id="timeline-clear-title">Clear Music Timeline?</h3><p>This permanently clears confirmed listening history stored on this device. It does not affect your playlists or recent selections.</p><div><button value="cancel">Keep history</button><button id="timeline-confirm-clear" value="clear" class="timeline-danger">Clear history</button></div></form>
+          </dialog>
         </section>
         <section class="settings-panel" data-route-panel="settings" aria-labelledby="settings-heading" hidden>
           <div class="destination-heading"><span class="eyebrow small">YOUR SHATSU</span><h2 id="settings-heading" tabindex="-1">Settings</h2><p>Personal playback connections and interface preferences.</p></div>
