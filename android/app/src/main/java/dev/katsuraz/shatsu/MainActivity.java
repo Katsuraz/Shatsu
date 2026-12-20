@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -51,6 +52,7 @@ public final class MainActivity extends Activity {
     private static final String DEFAULT_SERVER = "https://shatsu.onrender.com";
     private static final String RELEASES_API = "https://api.github.com/repos/Katsuraz/Shatsu/releases?per_page=5";
     private static final String APP_VERSION = "0.4.1-alpha";
+    private static final int FILE_CHOOSER_REQUEST = 7412;
     private static final int BG = Color.rgb(14, 13, 22);
     private static final int TEXT = Color.rgb(242, 235, 255);
     private static final int MUTED = Color.rgb(190, 180, 203);
@@ -70,6 +72,8 @@ public final class MainActivity extends Activity {
     private String serverUrl;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private boolean destroyed = false;
     private boolean webPageLoadFailed = false;
     private int requestId = 0;
@@ -242,6 +246,45 @@ public final class MainActivity extends Activity {
             }
         });
         browser.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
+                                                       FileChooserParams params) {
+                if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = callback;
+                pendingFileChooserParams = params;
+                try {
+                    Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    picker.addCategory(Intent.CATEGORY_OPENABLE);
+                    ArrayList<String> mimeTypes = new ArrayList<>();
+                    String[] accepted = params.getAcceptTypes();
+                    if (accepted != null) {
+                        for (String item : accepted) {
+                            if (item == null) continue;
+                            for (String raw : item.split(",")) {
+                                String type = raw.trim().toLowerCase(java.util.Locale.ROOT);
+                                if (type.equals(".lrc") || type.equals(".txt")) type = "text/plain";
+                                if (type.matches("(audio|text)/[a-z0-9.+*-]+") && !mimeTypes.contains(type))
+                                    mimeTypes.add(type);
+                            }
+                        }
+                    }
+                    if (mimeTypes.size() == 1) picker.setType(mimeTypes.get(0));
+                    else {
+                        picker.setType("*/*");
+                        if (!mimeTypes.isEmpty()) picker.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
+                    }
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(Intent.createChooser(picker, "Choose a file"), FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception error) {
+                    fileChooserCallback = null;
+                    pendingFileChooserParams = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "The file picker could not be opened.", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            }
+
             @Override public void onShowCustomView(View view, CustomViewCallback callback) {
                 if (customView != null) { callback.onCustomViewHidden(); return; }
                 customView = view;
@@ -586,6 +629,26 @@ public final class MainActivity extends Activity {
         if (customViewCallback != null) { customViewCallback.onCustomViewHidden(); customViewCallback = null; }
     }
 
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            ValueCallback<Uri[]> callback = fileChooserCallback;
+            WebChromeClient.FileChooserParams params = pendingFileChooserParams;
+            fileChooserCallback = null;
+            pendingFileChooserParams = null;
+            if (callback != null) {
+                Uri[] result = null;
+                if (resultCode == RESULT_OK && params != null) {
+                    try { result = params.parseResult(resultCode, data); }
+                    catch (Exception ignored) { result = null; }
+                }
+                callback.onReceiveValue(result);
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
     @Override public void onBackPressed() {
         if (customView != null) {
             closeFullScreen();
@@ -602,6 +665,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         destroyed = true;
+        if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
+        pendingFileChooserParams = null;
         requestId++;
         if (browser != null) {
             browser.destroy();
