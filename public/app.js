@@ -45,10 +45,11 @@ let serverOffset = 0, updateInterval = null, presenceInterval = null, clockInter
 let isDragging = false, toastTimeout = null, applying = false;
 const karaoke = initKaraokeUI({ getPlayback: () => state?.playback || null, getServerOffset: () => serverOffset });
 let musicTimelineEvents = loadTimeline();
+let musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
 const playbackObserver = new PlaybackObserver({
   onQualified: event => {
     musicTimelineEvents = upsertTimelineEvent(musicTimelineEvents, event);
-    saveTimeline(musicTimelineEvents);
+    musicTimelineStorageAvailable = saveTimeline(musicTimelineEvents);
     window.dispatchEvent(new Event('shatsu:timelinechange'));
   }
 });
@@ -59,9 +60,10 @@ const spotify = new SpotifyController(message => showToast(message), snapshot =>
 });
 initMusicTimelineUI({
   getEvents: () => musicTimelineEvents,
+  getStorageAvailable: () => musicTimelineStorageAvailable,
   onChange: (next, options = {}) => {
     musicTimelineEvents = next;
-    if (options.clear) clearTimeline(); else saveTimeline(next);
+    musicTimelineStorageAvailable = options.clear ? clearTimeline() : saveTimeline(next);
     window.dispatchEvent(new Event('shatsu:timelinechange'));
   }
 });
