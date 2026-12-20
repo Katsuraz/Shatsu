@@ -2,9 +2,9 @@
 
 **Project:** Shatsu listen-together app  
 **Repository:** `Katsuraz/Shatsu`  
-**Current work branch:** `feature/sound-studio`  
+**Current work branch:** `feature/spec-kit-adoption`  
 **Related reference project:** `Katsuraz/ShatsuSounds-Fabric`  
-**Status:** Planning checkpoint — Sound Studio prototype exists on this branch; integration is not approved for merge.
+**Status:** App-wide planning and integration branch. Sound Studio is one feature stream only; no app-wide release build or merge is approved.
 
 ## 1. Goal
 
@@ -231,3 +231,62 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Added the formal manifest JSON Schema at `specs/001-sound-asset-pipeline/asset-manifest.schema.json`; it matches the runtime validator's cue allowlist, local WAV path pattern, PCM metadata, budgets, and approved provenance contract.
 - Corrected the source-resolution test import and normalized Spec Kit task/document formatting. T010 and T015 are now marked complete. T012–T014 and T016–T017 remain open pending automated execution, review, and consolidated QA.
 - GitHub Actions reports no push workflow runs for the latest commits, so there is no CI evidence yet. No test build was created.
+
+
+## 12. Main Shatsu product roadmap — app-wide scope
+
+This repository is the Shatsu listen-together product. Sound Studio and its asset pipeline are supporting features, not the whole project. The app-wide roadmap must be planned and integrated as coordinated feature batches before one consolidated test build.
+
+### Product workstreams
+
+1. **Experience and navigation overhaul**
+   - Establish a coherent app shell and navigation across Home, Discover, Library, Rooms, and profile/settings surfaces.
+   - Improve responsive layouts, transitions, loading/empty/error states, keyboard and touch access, and visual consistency.
+   - Preserve existing room and provider workflows while navigation is reorganized.
+
+2. **Audio Studio**
+   - Treat this as a distinct music/listening experience feature, not as a synonym for the local UI Sound Studio.
+   - Define the actual user workflow, audio capabilities, provider boundaries, and platform support before implementation.
+   - Do not promise cross-provider audio processing or equalization where provider APIs do not permit it.
+
+3. **Intelligent Karaoke**
+   - Plan lyrics acquisition, timing/synchronization, display modes, and provider compatibility.
+   - Respect lyrics licensing and provider terms; do not extract provider audio or claim precise synchronization without evidence.
+   - Define fallback behavior for tracks without supported lyrics/timing.
+
+4. **Music Timeline**
+   - Plan listening history, recently played timeline, and user-facing statistics.
+   - Decide what is stored locally versus server-side, retention/deletion controls, privacy defaults, and how history behaves across devices before implementation.
+   - Do not infer listening events from queue additions or failed playback.
+
+5. **Music Together**
+   - Strengthen rooms, host-authoritative synchronized playback, collaborative queue, chat, host controls, reconnect behavior, and participant experience.
+   - Keep each listener on their own authorized provider playback path.
+   - Address room persistence, ownership transfer, moderation, rate limits, and reconnect semantics as explicit design decisions.
+
+6. **Library and personal music organization**
+   - Plan liked songs, playlists, queue management, and library import/export as first-class user flows.
+   - Define data ownership, import formats, provider identifiers, deduplication, and portability before committing to a schema.
+   - Do not assume providers expose complete or equivalent library APIs.
+
+7. **Final polish and release readiness**
+   - Accessibility, mobile/desktop responsive QA, error handling, performance, privacy/security review, provider-policy review, documentation, and one consolidated test build.
+
+### Roadmap sequencing
+
+- **R0 — Product audit and shared architecture:** map existing routes, modules, API contracts, storage, room lifecycle, Android shell, tests, and CI. Resolve scope and dependencies across all workstreams.
+- **R1 — App shell and navigation:** establish the shared navigation/layout foundation before adding more feature-specific screens.
+- **R2 — Personal library and organization:** likes, playlists, history data model, queue UX, import/export contracts.
+- **R3 — Music Together reliability:** room lifecycle, sync, reconnect, queue and host-control correctness.
+- **R4 — Intelligent Karaoke and Audio Studio:** finalize provider/legal constraints and implement the agreed user experience.
+- **R5 — Music Timeline and insights:** build history and statistics on verified listening events and approved retention rules.
+- **R6 — Convergence:** integrate Sound Studio, app-wide UI, feature workstreams, security/accessibility reviews, automated checks, and consolidated QA.
+
+This is a planning baseline, not a claim that each workstream is fully specified or implemented. Feature-specific acceptance criteria and open decisions must be recorded in their own Spec Kit folders before code changes.
+
+### Current branch interpretation
+
+- feature/spec-kit-adoption is the active planning/integration branch.
+- specs/001-sound-asset-pipeline/ is one scoped feature spec only.
+- The Sound Studio implementation does not satisfy the app-wide roadmap.
+- No app build, release, deployment, or merge has been performed as part of this roadmap update.
