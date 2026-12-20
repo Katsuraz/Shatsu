@@ -28,8 +28,8 @@
 - [x] T019 Add settings, parameter bounds, validation and lifecycle tests.
 
 ## Audio Studio experience
-- [ ] T020 Add local import, preview, effect chain, preset and export UI.
-- [ ] T021 Add low-memory, unsupported-codec and unsupported-platform fallback states.
+- [x] T020 Add local import, preview, effect chain, preset and export UI.
+- [x] T021 Add low-memory, unsupported-codec and unsupported-platform fallback states.
 - [ ] T022 Verify provider players are never connected to Audio Studio and no file/lyrics data is sent to room APIs.
 
 ## Verification
