@@ -422,3 +422,14 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Set initial Audio Studio guardrails: 20 MiB compressed input, 120-second maximum duration, 1–2 channels, 48 MiB decoded Float32 PCM budget, and one loaded source at a time. These are conservative initial limits and may be lowered after device QA.
 - R4 T001–T003 are complete as research/specification tasks. Remote lyrics remain gated; local LRC/TXT import is the default. No Audio Studio runtime implementation or app build has started.
 - Research commit: 720bb6af945f63e89413f86283b3e7a6714911cd.
+
+
+## 11. R4 implementation checkpoint — Karaoke parser
+
+- Finalized T004 acceptance baseline in the R4 spec: local lyrics first, remote provider gated on rights review, initial Audio Studio limits, one temporary local project, and level meter instead of waveform for v1.
+- Added `public/lyrics.js`: bounded UTF-8 input, metadata tags, LRC timestamps with fractional precision, multiple timestamps per line, bounded offset tags, safe plain-text fallback, malformed timestamp rejection, and binary-search active-line mapping.
+- Added `tests/lyrics.test.js` for parsing, metadata, offsets, duplicate timestamps, active-line mapping, plain text, size/line limits and malformed timestamps.
+- Added the lyrics module to `npm run check`.
+- T005 is marked complete. T009 remains open until track matching and broader timeline tests are implemented.
+- Commits: `f23a870b92ab75274fe53b428bf357e320937e86` (module), `9d08aab5f02d4d7326d86d8321bbbf82a273dd3c` (tests), `0946404c9524676d14e8de4ca16581f15d49c3cf` (syntax check), plus task-state update.
+- CI is the next verification gate; no app build or runtime test has been run.
