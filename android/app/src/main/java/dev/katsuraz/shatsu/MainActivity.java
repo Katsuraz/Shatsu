@@ -191,6 +191,19 @@ public final class MainActivity extends Activity {
                     browser.evaluateJavascript("window.dispatchEvent(new Event('shatsu:nativebackgroundstopped'))", null);
                 });
             }
+
+            @JavascriptInterface public void confirmLeaveRoom() {
+                runOnUiThread(() -> {
+                    if (destroyed || isFinishing()) return;
+                    new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Leave listening room?")
+                        .setMessage("You'll leave this room on this device. Your saved music and preferences will stay here.")
+                        .setNegativeButton("Stay", null)
+                        .setPositiveButton("Leave room", (dialog, which) ->
+                            browser.evaluateJavascript("window.dispatchEvent(new Event('shatsu:confirmleaveroom'))", null))
+                        .show();
+                });
+            }
         }, "ShatsuAndroid");
         WebView.setWebContentsDebuggingEnabled(
             (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
@@ -574,9 +587,17 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (customView != null) closeFullScreen();
-        else if (browser != null && browser.getVisibility() == View.VISIBLE && browser.canGoBack()) browser.goBack();
-        else super.onBackPressed();
+        if (customView != null) {
+            closeFullScreen();
+        } else if (browser != null && browser.getVisibility() == View.VISIBLE) {
+            browser.evaluateJavascript(
+                "window.dispatchEvent(new Event('shatsu:androidback'))",
+                value -> {
+                    if ("false".equals(value) && browser != null && browser.canGoBack()) browser.goBack();
+                });
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override protected void onDestroy() {
