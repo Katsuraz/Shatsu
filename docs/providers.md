@@ -1,6 +1,6 @@
 # Shatsu provider architecture — v0.2.0 alpha
 
-Room timelines are **host-authoritative**: `{ provider, trackId, videoId, title, playing, position, updatedAt, revision }`. The server never receives music credentials, audio bytes or OAuth tokens. Each participant independently loads the supported track on the selected provider.
+Room event streams (`GET /api/rooms/:code/events`) require the participant session token in the `token` query parameter; a room code alone is not sufficient to read participant presence, queue, playback or chat snapshots. EventSource cannot set an Authorization header, so the browser uses the same-origin HTTPS session token in the stream URL. Deployments should avoid logging query strings for this endpoint.\n\nRoom timelines are **host-authoritative**: `{ provider, trackId, videoId, title, playing, position, updatedAt, revision }`. The server never receives music credentials, audio bytes or OAuth tokens. Each participant independently loads the supported track on the selected provider.
 
 ## YouTube and YouTube Music — web
 
