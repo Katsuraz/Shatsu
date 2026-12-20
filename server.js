@@ -78,7 +78,10 @@ export function createShatsuServer({ store = new RoomStore(), searchCatalog = se
       res.writeHead(200, { 'Content-Type': types[path.extname(filepath)] || 'application/octet-stream', 'Cache-Control': filepath.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600' });
       return res.end(req.method === 'HEAD' ? undefined : file);
     } catch (error) {
-      if (!res.headersSent) respond(res, error.status || 500, { error: error.status ? error.message : 'Internal server error' });
+      if (!res.headersSent) {
+        if (error.status === 429) res.setHeader('Retry-After', '10');
+        respond(res, error.status || 500, { error: error.status ? error.message : 'Internal server error' });
+      }
       else res.destroy();
     }
   });
