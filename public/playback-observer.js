@@ -16,8 +16,10 @@ export class PlaybackObserver {
   observe(snapshot, now = this.clock()) {
     const key = identity(snapshot);
     if (!key) { this.finish(); return null; }
+    const isAdvancingCandidate = snapshot.playing === true && Number.isFinite(snapshot.positionSeconds) && snapshot.positionSeconds >= 0;
     if (!this.session || this.session.key !== key) {
       this.finish();
+      if (!isAdvancingCandidate) return null;
       this.session = {
         key, provider: snapshot.provider, trackId: snapshot.trackId,
         title: String(snapshot.title || 'Unknown track').slice(0, 120),
@@ -32,7 +34,7 @@ export class PlaybackObserver {
     session.title = String(snapshot.title || session.title).slice(0, 120);
     session.artist = String(snapshot.artist || session.artist).slice(0, 120);
     session.artwork = String(snapshot.artwork || session.artwork).slice(0, 2048);
-    if (snapshot.playing !== true || !Number.isFinite(snapshot.positionSeconds) || snapshot.positionSeconds < 0) {
+    if (!isAdvancingCandidate) {
       session.lastPosition = null;
       session.lastObservedAt = now;
       return this.snapshot();
