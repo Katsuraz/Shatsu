@@ -35,7 +35,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.ArrayList;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -74,7 +73,6 @@ public final class MainActivity extends Activity {
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
     private ValueCallback<Uri[]> fileChooserCallback;
-    private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private boolean destroyed = false;
     private boolean webPageLoadFailed = false;
     private int requestId = 0;
@@ -261,35 +259,13 @@ public final class MainActivity extends Activity {
                 }
                 if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
                 fileChooserCallback = callback;
-                pendingFileChooserParams = params;
                 try {
-                    Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    picker.addCategory(Intent.CATEGORY_OPENABLE);
-                    ArrayList<String> mimeTypes = new ArrayList<>();
-                    String[] accepted = params.getAcceptTypes();
-                    if (accepted != null) {
-                        for (String item : accepted) {
-                            if (item == null) continue;
-                            for (String raw : item.split(",")) {
-                                String type = raw.trim().toLowerCase(java.util.Locale.ROOT);
-                                if (type.equals(".lrc") || type.equals(".txt")) type = "text/plain";
-                                if (type.matches("(audio|text)/[a-z0-9.+*-]+") && !mimeTypes.contains(type))
-                                    mimeTypes.add(type);
-                            }
-                        }
-                    }
-                    if (mimeTypes.size() == 1) picker.setType(mimeTypes.get(0));
-                    else {
-                        picker.setType("*/*");
-                        if (!mimeTypes.isEmpty()) picker.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
-                    }
-                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
-                        picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                    startActivityForResult(Intent.createChooser(picker, "Choose a file"), FILE_CHOOSER_REQUEST);
+                    Intent picker = params.createIntent();
+                    CharSequence title = params.getTitle();
+                    startActivityForResult(Intent.createChooser(picker, title == null ? "Choose a file" : title), FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception error) {
                     fileChooserCallback = null;
-                    pendingFileChooserParams = null;
                     callback.onReceiveValue(null);
                     Toast.makeText(MainActivity.this, "The file picker could not be opened.", Toast.LENGTH_LONG).show();
                     return true;
@@ -644,14 +620,12 @@ public final class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQUEST) {
             ValueCallback<Uri[]> callback = fileChooserCallback;
-            WebChromeClient.FileChooserParams params = pendingFileChooserParams;
             fileChooserCallback = null;
-            pendingFileChooserParams = null;
             if (callback != null) {
                 Uri[] result = null;
                 if (resultCode == RESULT_OK && params != null) {
                     try {
-                        Uri[] selected = params.parseResult(resultCode, data);
+                        Uri[] selected = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
                         if (selected != null) {
                             ArrayList<Uri> safe = new ArrayList<>();
                             for (Uri uri : selected) {
@@ -685,7 +659,6 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         destroyed = true;
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
-        pendingFileChooserParams = null;
         requestId++;
         if (browser != null) {
             browser.destroy();
