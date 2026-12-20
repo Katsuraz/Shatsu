@@ -80,6 +80,14 @@ public final class MainActivity extends Activity {
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
+    private static int effectivePort(Uri uri) {
+        if (uri == null) return -1;
+        if (uri.getPort() >= 0) return uri.getPort();
+        if ("https".equalsIgnoreCase(uri.getScheme())) return 443;
+        if ("http".equalsIgnoreCase(uri.getScheme())) return 80;
+        return -1;
+    }
+
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BG);
@@ -219,7 +227,8 @@ public final class MainActivity extends Activity {
                 if (origin != null && destination.getHost() != null
                     && destination.getHost().equalsIgnoreCase(origin.getHost())
                     && destination.getScheme() != null
-                    && destination.getScheme().equalsIgnoreCase(origin.getScheme())) return false;
+                    && destination.getScheme().equalsIgnoreCase(origin.getScheme())
+                    && effectivePort(destination) == effectivePort(origin)) return false;
                 openExternal(destination.toString());
                 if ("accounts.spotify.com".equalsIgnoreCase(destination.getHost()))
                     Toast.makeText(MainActivity.this,
@@ -250,8 +259,8 @@ public final class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 Uri page = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
                 Uri trusted = Uri.parse(serverUrl == null ? "" : serverUrl);
-                int pagePort = page.getPort() >= 0 ? page.getPort() : ("https".equalsIgnoreCase(page.getScheme()) ? 443 : 80);
-                int trustedPort = trusted.getPort() >= 0 ? trusted.getPort() : ("https".equalsIgnoreCase(trusted.getScheme()) ? 443 : 80);
+                int pagePort = effectivePort(page);
+                int trustedPort = effectivePort(trusted);
                 if (page.getHost() == null || trusted.getHost() == null
                     || !page.getHost().equalsIgnoreCase(trusted.getHost()) || pagePort != trustedPort
                     || !String.valueOf(page.getScheme()).equalsIgnoreCase(String.valueOf(trusted.getScheme()))) {
