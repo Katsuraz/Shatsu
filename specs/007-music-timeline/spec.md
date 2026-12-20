@@ -15,9 +15,9 @@ Shatsu's current "recent" list is updated when a user selects or queues a song. 
 4. **Qualification.** Count a play after at least 15 seconds of observed playback, or 80% of a known track shorter than 15 seconds. A partial listen below the threshold contributes no play count. Listening time is based on observed forward position progress and is capped by elapsed wall time to avoid counting seeks.
 5. **Aggregation.** Aggregate by provider plus stable provider track ID. Store title, artist and approved HTTPS artwork metadata alongside play count, listened milliseconds, first played and last played timestamps. Never merge different providers' IDs.
 6. **Retention and limits.** Keep at most 500 unique tracks and 90 days of history. Prune expired records on load/write. New records are kept newest-first; overflow evicts least recently played.
-7. **User control.** Timeline supports chronological sorting, provider filtering, 7/30/90-day insight ranges, per-track removal, export to JSON and clear-all. Export is user initiated and local.
-8. **Existing recent selections stay separate.** Keep the existing Discover "recent selections" behavior, but label it clearly. Do not silently reinterpret or migrate selections as confirmed listens.
-9. **No cloud identity.** Cross-device sync, accounts, remote storage, social listening profiles and server-side analytics are out of scope.
+7. **Storage bounds.** Keep at most 1,000 qualifying play-session events across no more than 500 unique tracks; evict oldest events first and enforce 90-day retention. This preserves enough session detail for date-range insights while bounding local storage.\n8. **User control.** Timeline supports chronological sorting, provider filtering, 7/30/90-day insight ranges, per-track removal, export to JSON and clear-all. Export is user initiated and local.
+9. **Existing recent selections stay separate.** Keep the existing Discover "recent selections" behavior, but label it clearly. Do not silently reinterpret or migrate selections as confirmed listens.
+10. **No cloud identity.** Cross-device sync, accounts, remote storage, social listening profiles and server-side analytics are out of scope.
 
 ## User stories
 
@@ -38,7 +38,7 @@ Versioned local record:
 - listenedMs: accumulated observed listening duration
 - firstPlayedAt, lastPlayedAt: epoch milliseconds
 
-The active in-memory session is separate from persisted history. It is not persisted until it qualifies.
+Each qualifying playback session is a separate event with an opaque local session ID, provider, track ID, title, artist, artwork, played timestamp and observed listened milliseconds. The active in-memory session is not persisted until it qualifies. A qualified event is updated in place as more listening time is observed.
 
 ## Acceptance scenarios
 
@@ -50,7 +50,7 @@ The active in-memory session is separate from persisted history. It is not persi
 6. A new track finalizes the prior session; provider identity prevents cross-provider collisions.
 7. Invalid, oversized, expired or malformed local records are safely rejected/pruned.
 8. Per-track delete, export and clear-all affect only local history.
-9. The 500-track and 90-day limits are enforced.
+9. The 1,000-event, 500-unique-track and 90-day limits are enforced.
 10. No history payload is sent to room actions, SSE, provider servers beyond existing player operation, or Shatsu backend endpoints.
 
 ## Privacy and security
