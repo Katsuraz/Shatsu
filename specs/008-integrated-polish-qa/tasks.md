@@ -22,3 +22,6 @@
 - [ ] T013 Complete desktop browser, Android WebView and two-listener QA in one consolidated pass.
 - [ ] T014 Record exact CI/build/runtime evidence in PROJECT_STATE.md.
 - [ ] T015 Ask before any merge, deploy, public release or production configuration change.
+
+## QA preparation
+- [x] T016 Prepare one consolidated desktop, Android WebView and two-listener runtime QA matrix; execute it only after the authorized consolidated build is available.
