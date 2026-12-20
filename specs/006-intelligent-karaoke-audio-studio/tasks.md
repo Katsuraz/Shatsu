@@ -4,7 +4,7 @@
 - [x] T001 Review lyrics source candidates and document current display, caching, attribution and commercial-use terms.
 - [x] T002 Inventory target browser/WebView audio import, Web Audio and export codec capabilities.
 - [x] T003 Define local audio file size, duration, channel and decoded-memory limits for low-memory devices.
-- [ ] T004 Finalize Karaoke and Audio Studio acceptance criteria after the source/platform review.
+- [x] T004 Finalize Karaoke and Audio Studio acceptance criteria after the source/platform review.
 
 ## Karaoke core
 - [ ] T005 Implement safe LRC and plain-text parsing with size and timestamp validation.
