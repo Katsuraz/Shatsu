@@ -587,7 +587,12 @@ if (inviteCode && /^[A-Z2-9]{8}$/i.test(inviteCode)) {
     try {
       const session = JSON.parse(saved);
       api(`/api/rooms/${session.code}/resume`, 'POST', { token: session.token })
-        .then(enterRoom).catch(() => { sessionStorage.removeItem(`shatsu.${inviteCode.toUpperCase()}`); });
+        .then(enterRoom).catch(error => {
+          if (error.status === 401 || error.status === 404) sessionStorage.removeItem(`shatsu.${inviteCode.toUpperCase()}`);
+          showToast(error.status === 401 || error.status === 404
+            ? 'Your saved room session is no longer valid. Join the room again.'
+            : 'Could not reconnect yet. Your saved session is kept; refresh to retry.');
+        });
     } catch { sessionStorage.removeItem(`shatsu.${inviteCode.toUpperCase()}`); }
   }
 }
