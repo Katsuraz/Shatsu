@@ -603,3 +603,18 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - The matrix explicitly separates Node CI and Android compilation from real browser/device/two-listener evidence, and includes a result-recording format.
 - R6 T016 (prepare the consolidated matrix) is complete. Runtime execution remains pending; no APK build was triggered, consistent with the existing authorization gate.
 - Documentation commit: 5be6c63e1f328a097e9c915db344094307328f40.
+
+
+## 30. Feature 009 product reset and Adventuring Ambient — 2026-12-21
+
+- Feature 009 is the current product-direction source of truth and supersedes earlier multi-provider descriptions in this historical project-state log.
+- Main references are now the Shatsu Music mod (identity, visual language and listening features) and Auralis (mobile music-app feature benchmark). The goal is to combine useful capabilities while keeping Shatsu's own identity.
+- The active online music direction is YouTube Music only. Audius and Spotify are out of active user-facing scope; older implementation notes above describe historical code, not the target product.
+- Added the new **Adventuring Ambient** experience to `specs/009-shatsu-music-experience/spec.md`, `plan.md` and `tasks.md`.
+- The experience is designed as layered, themed soundscapes rather than a single loop. Initial worlds: Medieval Fantasy, Cyberpunk, Enchanted Forest, Ancient Ruins, Ocean Voyage, Desert Nomad, Snowbound, Cozy Tavern and Space Odyssey.
+- Required behavior includes randomized weighted events, variation, anti-repeat memory, cooldowns and quiet gaps; near/mid/far layers; spatial placement and distance; environmental filtering/occlusion and reverb; stereo fallback; independently adjustable layers; vocal-safe adaptive mixing; saved custom mixes; low-distraction/low-power modes; and smooth transitions.
+- Sound assets must be original or properly licensed with provenance recorded. Ambient audio is a separate Shatsu-owned layer and must never extract, capture, proxy or modify YouTube provider audio.
+- Soundscapes are listener-local in rooms by default. Optional host suggestions cannot override another listener's local world or mix.
+- Foreground/background behavior and audio focus remain a technical gate; no silent keep-alive, fake foreground service or claim of unsupported spatial/background playback.
+- Spec commit: 7af80b4308b50c87530426dbe7a4f700ec5dbb7f. Plan commit: 27f82318b4c3968108340fd0c6eb2fc1ca1503f7. Task commit: c7a8a2a345d04b509365fd641e8750d274640573.
+- This is specification and planning work only. No soundscape engine, audio assets, APK build, merge, deployment or release has been created.
