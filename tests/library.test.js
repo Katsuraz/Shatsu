@@ -108,3 +108,23 @@ test('v1 backup imports into the current v2 format', () => {
   assert.equal(library.data.favorites.length, 1);
   assert.equal(JSON.parse(library.exportJSON()).version, 2);
 });
+
+test('playlists and their tracks can be reordered with stable identity', () => {
+  const library = new MusicLibrary(store());
+  const first = library.createPlaylist('First');
+  const second = library.createPlaylist('Second');
+  const third = library.createPlaylist('Third');
+  assert.equal(library.movePlaylist(third, 0), true);
+  assert.deepEqual(library.data.playlists.map(p => p.name), ['Third', 'First', 'Second']);
+  assert.equal(library.movePlaylist(third, 0), false);
+  assert.throws(() => library.movePlaylist('missing', 0), /not found/);
+  const [playlist] = library.data.playlists;
+  library.addToPlaylist(playlist.id, youtube);
+  library.addToPlaylist(playlist.id, spotify);
+  library.addToPlaylist(playlist.id, audius);
+  assert.equal(library.moveInPlaylist(playlist.id, audius, 0), true);
+  assert.deepEqual(playlist.songs.map(trackKey), [trackKey(audius), trackKey(youtube), trackKey(spotify)]);
+  assert.equal(library.moveInPlaylist(playlist.id, audius, 0), false);
+  assert.throws(() => library.moveInPlaylist(playlist.id, { provider: 'bad' }, 0), /not found/);
+  assert.throws(() => library.moveInPlaylist(playlist.id, youtube, 99), /position/);
+});
