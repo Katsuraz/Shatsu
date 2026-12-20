@@ -9,7 +9,7 @@
 
 ## Implementation
 - [x] T006 Implement dependency-free navigation controller and route tests.
-- [ ] T007 Add semantic destination navigation and shell containers without duplicating existing DOM IDs.
+- [x] T007 Add semantic destination navigation and shell containers without duplicating existing DOM IDs.
 - [ ] T008 Add responsive desktop/mobile navigation and persistent compact player presentation.
 - [ ] T009 Integrate room entry, leave, expiry, invite and shared-song lifecycle.
 - [ ] T010 Implement Android system Back delegation after inspecting existing Activity behavior.
