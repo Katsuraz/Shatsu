@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SHATSU_ROUTES, normalizeRoute, routeFromLocation, routeUrl } from '../public/navigation.js';
 
 test('navigation exposes a closed, stable route set', () => {
-  assert.deepEqual(SHATSU_ROUTES, ['home', 'listen', 'discover', 'library', 'room', 'settings']);
+  assert.deepEqual(SHATSU_ROUTES, ['home', 'listen', 'discover', 'library', 'timeline', 'room', 'settings']);
 });
 
 test('room routes default to Home without a room and Listen with a room', () => {
@@ -58,8 +58,8 @@ function fakePanel(route) {
 }
 
 function fakeNavigationEnvironment(initialUrl = 'https://shatsu.example/?room=J4K7NM2P') {
-  const panels = ['discover', 'library', 'room', 'settings'].map(fakePanel);
-  const controls = ['listen', 'discover', 'library', 'room', 'settings'].map(fakeControl);
+  const panels = ['discover', 'library', 'timeline', 'room', 'settings'].map(fakePanel);
+  const controls = ['listen', 'discover', 'library', 'timeline', 'room', 'settings'].map(fakeControl);
   const status = { textContent: '' };
   const heading = { focused: false, focus() { this.focused = true; } };
   const documentRef = {
