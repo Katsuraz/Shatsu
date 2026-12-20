@@ -63,6 +63,12 @@ timelineUI = initMusicTimelineUI({
   getEvents: () => musicTimelineEvents,
   getStorageAvailable: () => musicTimelineStorageAvailable,
   onChange: (next, options = {}) => {
+    if (options.clear || options.removedTrack) {
+      const pb = state?.playback;
+      const activeTrack = pb ? { provider: pb.provider, trackId: pb.provider === 'youtube' ? pb.videoId : pb.trackId } : null;
+      if (options.clear || (activeTrack?.provider === options.removedTrack?.provider && activeTrack?.trackId === options.removedTrack?.trackId))
+        playbackObserver.discardCurrent(activeTrack);
+    }
     musicTimelineEvents = next;
     musicTimelineStorageAvailable = options.clear ? clearTimeline() : saveTimeline(next);
     window.dispatchEvent(new Event('shatsu:timelinechange'));
