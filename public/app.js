@@ -7,7 +7,8 @@ import { RoomRecoveryController } from './room-recovery.js';
 import { initKaraokeUI } from './karaoke-ui.js';
 import { initAudioStudioUI } from './audio-studio-ui.js';
 import { PlaybackObserver } from './playback-observer.js';
-import { loadTimeline, saveTimeline, upsertTimelineEvent } from './music-timeline-core.js';
+import { loadTimeline, saveTimeline, upsertTimelineEvent, clearTimeline } from './music-timeline-core.js';
+import { initMusicTimelineUI } from './music-timeline-ui.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -52,7 +53,18 @@ const playbackObserver = new PlaybackObserver({
   }
 });
 const YT_PLAYING = 1, YT_PAUSED = 2, YT_ENDED = 0;
-const spotify = new SpotifyController(message => showToast(message), snapshot => playbackObserver.observe(snapshot));
+const spotify = new SpotifyController(message => showToast(message), snapshot => {
+  if (state?.playback?.provider === 'spotify' && state.playback.trackId === snapshot.trackId) playbackObserver.observe(snapshot);
+  else playbackObserver.finish();
+});
+initMusicTimelineUI({
+  getEvents: () => musicTimelineEvents,
+  onChange: (next, options = {}) => {
+    musicTimelineEvents = next;
+    if (options.clear) clearTimeline(); else saveTimeline(next);
+    window.dispatchEvent(new Event('shatsu:timelinechange'));
+  }
+});
 const audiusPlayer = new AudiusRoomPlayer(dom.audiusAudio, {
   onEnd: async id => {
     if (state?.playback?.provider !== 'audius' || state.playback.trackId !== id || !isHost() || !state.playback.playing) return;
@@ -317,7 +329,9 @@ function observeLocalPlayback() {
       positionSeconds: Number(audio.currentTime) || 0,
       durationSeconds: Number.isFinite(audio.duration) ? audio.duration : 0
     });
-  } else if (pb.provider !== 'spotify') playbackObserver.finish();
+  } else if (pb.provider === 'spotify') {
+    if (!spotify.connected) playbackObserver.finish();
+  } else playbackObserver.finish();
 }
 function updateTimeline() {
   if (!state) return;
