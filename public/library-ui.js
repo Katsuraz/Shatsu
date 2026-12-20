@@ -1,4 +1,4 @@
-import { getLibrary, cleanTrack, trackKey } from './library.js';
+import { getLibrary, cleanTrack, trackKey, normalizeLibrary } from './library.js';
 
 const $ = id => document.getElementById(id);
 function elt(tag, text, klass) {
@@ -201,17 +201,57 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const importDialog = $('library-import-dialog');
+  const importSummary = $('library-import-summary');
+  let pendingImport = null;
+  function closeImport() {
+    pendingImport = null;
+    if (importDialog.open) importDialog.close();
+  }
+  function applyImport(mode) {
+    if (!pendingImport) return;
+    try {
+      const result = library.importJSON(pendingImport, { mode });
+      activePlaylistId = null;
+      activeView = 'liked';
+      searchQuery = '';
+      providerFilter = 'all';
+      $('library-search').value = '';
+      $('library-provider-filter').value = 'all';
+      render();
+      closeImport();
+      showToast('Library ' + (mode === 'merge' ? 'merged' : 'replaced') + ': ' + result.favorites + ' liked songs, ' + result.playlists + ' playlists.');
+    } catch (error) { showToast(error.message); }
+  }
+  $('library-import-cancel').addEventListener('click', closeImport);
+  $('library-import-merge').addEventListener('click', () => applyImport('merge'));
+  $('library-import-replace').addEventListener('click', () => applyImport('replace'));
+  importDialog.addEventListener('click', event => {
+    if (event.target === importDialog) closeImport();
+  });
   $('library-import').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
       if (file.size > 500000) throw new Error('Backup must be under 500 KB.');
       const input = await file.text();
-      if (window.confirm('Replace saved playlists and likes on this phone with the backup?')) {
-        library.importJSON(input);
-        showToast('Library restored.');
-      }
-    } catch (e) { showToast(e.message); }
+      const decoded = JSON.parse(input);
+      if (!decoded || ![1, 2].includes(decoded.version)) throw new Error('Unsupported library backup version.');
+      const preview = normalizeLibrary(decoded);
+      const sourceFavorites = Array.isArray(decoded.favorites) ? decoded.favorites.length : 0;
+      const sourcePlaylists = Array.isArray(decoded.playlists) ? decoded.playlists.length : 0;
+      const sourceSongs = Array.isArray(decoded.playlists)
+        ? decoded.playlists.reduce((sum, playlist) => sum + (Array.isArray(playlist?.songs) ? playlist.songs.length : 0), 0) : 0;
+      const acceptedSongs = preview.playlists.reduce((sum, playlist) => sum + playlist.songs.length, 0);
+      const accepted = preview.favorites.length + acceptedSongs;
+      const supplied = sourceFavorites + sourceSongs;
+      const rejected = Math.max(0, supplied - accepted);
+      importSummary.textContent = preview.favorites.length + ' liked songs, ' + preview.playlists.length
+        + ' playlists and ' + acceptedSongs + ' playlist songs can be restored. '
+        + rejected + ' invalid or duplicate track entries will be skipped. Choose Merge to keep current items, or Replace to overwrite this device library.';
+      pendingImport = input;
+      importDialog.showModal();
+    } catch (error) { showToast(error.message || 'Could not read this backup.'); }
     finally { event.target.value = ''; }
   });
   window.addEventListener('shatsu:librarychange', render);
