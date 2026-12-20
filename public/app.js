@@ -526,7 +526,18 @@ dom.chatForm.addEventListener('submit', async event => {
   const text = dom.chatText.value.trim(); if (!text) return;
   if (await act('chat', { text })) dom.chatText.value = '';
 });
+
 dom.leave.addEventListener('click', leaveRoom);
+window.addEventListener('shatsu:androidback', () => {
+  const dialog = document.querySelector('dialog[open]');
+  if (dialog) { dialog.close(); return; }
+  if (!credentials) return;
+  if (navigation.current !== 'listen') { navigation.navigate('listen'); return; }
+  if (window.ShatsuAndroid?.confirmLeaveRoom) window.ShatsuAndroid.confirmLeaveRoom();
+  else if (window.confirm('Leave this listening room?')) leaveRoom();
+});
+window.addEventListener('shatsu:confirmleaveroom', leaveRoom);
+
 dom.spotifyConnect.addEventListener('click', async () => {
   if (spotify.connected) { spotify.disconnect(); dom.spotifyConnect.textContent = 'Connect Spotify'; dom.spotifyStatus.textContent = 'Spotify disconnected.'; return; }
   if (navigator.userAgent.includes('ShatsuAndroid/')) {
