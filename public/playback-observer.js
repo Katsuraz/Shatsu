@@ -36,6 +36,11 @@ export class PlaybackObserver {
     session.artist = String(snapshot.artist || session.artist).slice(0, 120);
     session.artwork = String(snapshot.artwork || session.artwork).slice(0, 2048);
     if (!isAdvancingCandidate) {
+      if (session.qualified && session.lastPosition !== null) {
+        this.onQualified({ id: session.id, provider: session.provider, trackId: session.trackId,
+          title: session.title, artist: session.artist, artwork: session.artwork,
+          playedAt: session.playedAt, listenedMs: Math.floor(session.listenedMs), finalized: true });
+      }
       session.lastPosition = null;
       session.lastObservedAt = now;
       return this.snapshot();
@@ -52,11 +57,12 @@ export class PlaybackObserver {
     const threshold = durationMs > 0 && durationMs < this.minPlayMs
       ? durationMs * .8 : this.minPlayMs;
     if (session.listenedMs >= threshold) {
+      const newlyQualified = !session.qualified;
       session.qualified = true;
       this.onQualified({
         id: session.id, provider: session.provider, trackId: session.trackId,
         title: session.title, artist: session.artist, artwork: session.artwork,
-        playedAt: session.playedAt, listenedMs: Math.floor(session.listenedMs)
+        playedAt: session.playedAt, listenedMs: Math.floor(session.listenedMs), newlyQualified
       });
     }
     return this.snapshot();
@@ -70,6 +76,7 @@ export class PlaybackObserver {
 
   finish() {
     const finished = this.snapshot();
+    if (finished?.qualified) this.onQualified({ ...finished, finalized: true });
     this.session = null;
     return finished;
   }
