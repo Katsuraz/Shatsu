@@ -114,7 +114,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
   clearButton.addEventListener('click', () => {
-    if (typeof dialog.showModal === 'function') dialog.showModal();
+    if (typeof dialog.showModal === 'function') { dialog.returnValue = 'cancel'; dialog.showModal(); }
     else if (window.confirm('Clear all Music Timeline history stored on this device?')) onChange([], { clear: true });
   });
   dialog.addEventListener('close', () => {
