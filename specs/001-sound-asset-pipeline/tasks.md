@@ -8,15 +8,23 @@
 - [x] T003 Add a manifest loader/validator that rejects duplicate IDs, unknown cue IDs, unsafe paths, remote URLs, and incomplete approval metadata.
 - [x] T004 Keep the initial shipped manifest empty or synthesis-only until original/verified assets are ready.
 
-## Implementation notes\n- T001–T004 implemented on the Spec Kit adoption branch: every catalog cue now declares a source-neutral `synth` descriptor; a strict manifest validator enforces known cue IDs, unique entries, safe `sounds/` paths, WAV/PCM metadata, size/duration budgets, and approved provenance. The initial manifest is intentionally empty, so existing synthesized playback remains the only active source.\n- Automated validator tests were added; execution is pending a GitHub Actions run or local test environment.\n\n## 2. Playback service
+## Implementation notes
+- T001–T004 implemented on the Spec Kit adoption branch: every catalog cue now declares a source-neutral `synth` descriptor; a strict manifest validator enforces known cue IDs, unique entries, safe `sounds/` paths, WAV/PCM metadata, size/duration budgets, and approved provenance. The initial manifest is intentionally empty, so existing synthesized playback remains the only active source.
+- Automated validator tests were added; execution is pending a GitHub Actions run or local test environment.
+
+## 2. Playback service
 - [x] T005 Refactor source resolution behind the existing cue playback entry point without changing event callers.
 - [x] T006 Add local asset playback with master/category/per-event volume handling.
 - [x] T007 Apply pitch via AudioBufferSourceNode playbackRate and document that pitch changes also alter playback speed and duration.
 - [x] T008 Add deterministic synth fallback for missing, unsupported, or rejected asset playback.
-- [x] T009 Extend bounded voice tracking and teardown to file-backed media elements.
+- [x] T009 Extend bounded voice tracking and teardown to AudioBufferSourceNode voices.
 
-## Implementation notes\n- T005–T009 now use the existing `play(id)` entry point with optional validated local WAV sources, lazy fetch/decode caching, master/category/per-cue gain, `playbackRate` pitch, synth fallback, and shared four-voice/pagehide cleanup. Event callers remain unchanged.\n- T011 source selection is covered by a pure resolver test. Browser audio and Android WebView behavior remain unverified.\n\n## 3. Automated verification
-- [ ] T010 Add tests for valid/invalid manifests, traversal and remote path rejection, provenance requirements, and catalog consistency.
+## Implementation notes
+- T005–T009 now use the existing `play(id)` entry point with optional validated local WAV sources, lazy fetch/decode caching, master/category/per-cue gain, `playbackRate` pitch, synth fallback, and shared four-voice/pagehide cleanup. Event callers remain unchanged.
+- T011 source selection is covered by a pure resolver test. Browser audio and Android WebView behavior remain unverified.
+
+## 3. Automated verification
+- [x] T010 Add tests for valid/invalid manifests, traversal and remote path rejection, provenance requirements, and catalog consistency.
 - [x] T011 Add tests for source selection and fallback behavior.
 - [ ] T012 Add cleanup and concurrency regression coverage where the runtime abstraction permits.
 - [ ] T013 Run `npm run check` and `npm test`; fix failures before requesting runtime QA.
