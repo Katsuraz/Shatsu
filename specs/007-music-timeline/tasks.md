@@ -1,10 +1,10 @@
 # R5 — Music Timeline Tasks
 
 ## Confirmed playback model
-- [ ] T001 Define provider-neutral track identity and bounded history record schema.
-- [ ] T002 Implement observed playback session qualification and listened-time accounting.
-- [ ] T003 Implement versioned local storage, 90-day retention, 500-track cap and export.
-- [ ] T004 Add deterministic core and storage tests.
+- [x] T001 Define provider-neutral track identity and bounded history record schema.
+- [x] T002 Implement observed playback session qualification and listened-time accounting.
+- [x] T003 Implement versioned local storage, 90-day retention, 500-track cap and export.
+- [x] T004 Add deterministic core and storage tests.
 
 ## Provider observation integration
 - [ ] T005 Observe actual local YouTube player state and advancing position.
