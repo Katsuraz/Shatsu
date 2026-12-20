@@ -342,3 +342,7 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Began R2-A: library records/backups now normalize to schema v2, migrate existing `shatsu.library.v1` storage without discarding data, and continue accepting v1 backup imports.
 - Added strict optional artwork URL validation for HTTPS `i.ytimg.com` and `i.scdn.co` hosts; unsupported image URLs are dropped while valid track identity and text metadata remain.
 - Added migration and artwork validation tests. R2 T005 is complete; T006–T012 remain open. No manual tests or app build were run.
+
+- R2-A model work now includes transactional writes (failed localStorage writes leave the in-memory collection unchanged), playlist ordering and song ordering, plus a Merge import mode alongside Replace.
+- R2-B/C UI work now includes collection search, provider filtering, validated artwork display, accessible playlist action/restore dialogs, playlist and song move controls, and storage-event refresh across same-origin tabs.
+- Browser prompt/confirm calls have been removed from the Library UI. R2 T006–T010 are complete; T011–T012 remain open pending consolidated verification and any missing UI coverage.
