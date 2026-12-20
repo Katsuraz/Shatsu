@@ -13,5 +13,5 @@
 - [x] T008 Replace browser prompt/confirm library flows with accessible in-app dialogs.
 - [x] T009 Add import preview, Replace/Merge restore and failure-safe persistence.
 - [x] T010 Add storage-change handling and UI state refresh.
-- [ ] T011 Add model/UI acceptance tests and preserve room action permissions.
+- [x] T011 Add model acceptance coverage for invalid/unsupported restore and failed Merge writes; preserve host/guest room action permissions. UI behavior remains covered by source review and is reserved for consolidated browser/Android runtime QA because the repository has no DOM test harness.
 - [ ] T012 Run consolidated CI verification and update project state.
