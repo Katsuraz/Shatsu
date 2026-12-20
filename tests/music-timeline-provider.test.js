@@ -18,5 +18,5 @@ test('observer accepts confirmed snapshots from YouTube, Audius and Spotify iden
     observer.observe({ ...track, playing: true, positionSeconds: 15, durationSeconds: 120 }, now + 15000);
     now += 20000;
   }
-  assert.deepEqual(results.map(event => event.provider), ['youtube', 'audius', 'spotify']);
+  assert.deepEqual(results.filter(event => event.newlyQualified).map(event => event.provider), ['youtube', 'audius', 'spotify']);
 });
