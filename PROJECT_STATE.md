@@ -550,3 +550,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Added Android WebChromeClient file selection using FileChooserParams.createIntent/parseResult, MIME filters from the HTML input, current main-frame origin validation, content://-only results, cancellation handling and callback cleanup on Activity destruction.
 - Added a source contract test for the Android file picker. Android Gradle compilation and real file selection remain unverified; npm CI does not compile the Android project.
 - No APK build, deployment, merge or release was performed. R6 T006–T015 remain pending runtime verification, final acceptance and explicit build authorization.
+
+
+## 24. R6 timeline accessibility and deletion safeguards
+
+- Removed the Timeline insights cards from the live announcement region. The status message now changes only when a play qualifies or a session pauses/ends, avoiding repeated screen-reader announcements during playback.
+- Navigation now refreshes Timeline data when the user opens that destination.
+- PlaybackObserver finalizes a qualified session once on pause/end/room exit. Active playback samples continue updating local storage without repeatedly re-rendering the Timeline UI.
+- Clearing all history or removing the currently playing track suppresses that active session until it ends or the track changes, preventing the same current play from immediately repopulating deleted history.
+- Spotify now emits an explicit ended observation when its matching local track reaches the end while not playing.
+- Added regression coverage for active-session deletion and provider replay behavior. Latest CI runs for these newest changes are pending; previous exact code head 55b825 passed before these R6 refinements.
