@@ -200,8 +200,8 @@ color:#dac9fa;text-align:center;text-decoration:none;font-size:.82rem;font-weigh
 .room-nav button:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
 .room-layout{grid-template-columns:minmax(0,1fr)}
 .room-sidebar{display:none}
-.room-layout:has(.room-sidebar:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(280px,350px)}
-.room-sidebar:not([hidden]){display:flex}
+body[data-shatsu-route="room"] .room-layout{grid-template-columns:minmax(0,1fr) minmax(280px,350px)}
+body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:flex}
 .destination-heading{padding:12px 3px 4px;margin-bottom:10px}
 .destination-heading h2{font-size:1.45rem;margin:5px 0}
 .destination-heading p{font-size:.84rem;color:#aaa1b8;line-height:1.5}
@@ -209,12 +209,23 @@ color:#dac9fa;text-align:center;text-decoration:none;font-size:.82rem;font-weigh
 .settings-panel .spotify-panel{max-width:620px}
 .settings-panel .sound-studio-open{display:block;margin-top:13px;width:min(100%,620px);min-height:46px}
 @media(max-width:880px){
- .room-layout:has(.room-sidebar:not([hidden])){grid-template-columns:1fr}
- .room-sidebar:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
+ body[data-shatsu-route="room"] .room-layout{grid-template-columns:1fr}
+ body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
  .room-sidebar .chat-panel{grid-column:1/-1}
 }
 @media(max-width:550px){
  .room-nav{position:sticky;top:0;z-index:5;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:12px 0;padding:4px;background:#171522f2;backdrop-filter:blur(12px)}
  .room-nav button{min-height:44px;padding:5px 2px;font-size:.69rem}
- .room-layout:has(.room-sidebar:not([hidden])) .room-sidebar{display:flex}
+ body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:flex}
+}
+
+@media(min-width:551px){
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card{padding:10px 14px;border-radius:15px}
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .video-area,
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .playback-options,
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .room-control-note,
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .sync-status{display:none}
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .player-top{margin-bottom:7px}
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .now-playing{margin:7px 2px}
+ body[data-shatsu-route]:not([data-shatsu-route="listen"]) .player-card .transport{margin:5px 0}
 }
