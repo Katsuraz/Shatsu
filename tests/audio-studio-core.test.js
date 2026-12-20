@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   AUDIO_STUDIO_LIMITS, AUDIO_STUDIO_PRESETS, validateAudioFile,
-  normalizeAudioSettings, loadAudioSettings, saveAudioSettings, detectAudioExportSupport
+  normalizeAudioSettings, loadAudioSettings, saveAudioSettings, detectAudioExportSupport, encodeWav
 } from '../public/audio-studio-core.js';
 
 test('accepts bounded local audio and reports metadata pending', () => {
@@ -39,7 +39,10 @@ test('stores only normalized settings and tolerates unavailable storage', () => 
 test('export capability reports only detected MediaRecorder formats', () => {
   const result = detectAudioExportSupport({ MediaRecorder: { isTypeSupported: type => type.startsWith('audio/webm') } });
   assert.deepEqual(result.supported, ['audio/webm;codecs=opus']);
-  assert.equal(result.fallback, 'audio/wav');
+  assert.equal(result.fallback, 'none');
+  const wavSupport = detectAudioExportSupport({ OfflineAudioContext: class {} });
+  assert.deepEqual(wavSupport.supported, ['audio/wav']);
+  assert.equal(wavSupport.fallback, null);
 });
 
 test('local session owns and releases its object URL and audio graph', async () => {
@@ -81,4 +84,16 @@ test('local session owns and releases its object URL and audio graph', async () 
   assert.deepEqual(created, ['blob:test']);
   assert.deepEqual(revoked, ['blob:test']);
   assert.equal(studio.nodes, null);
+});
+
+test('encodes rendered audio as a valid 16-bit PCM WAV blob', async () => {
+  const samples = new Float32Array([-1, 0, 1]);
+  const blob = encodeWav({ numberOfChannels: 1, length: 3, sampleRate: 24000, getChannelData: () => samples });
+  assert.equal(blob.type, 'audio/wav');
+  const bytes = new DataView(await blob.arrayBuffer());
+  assert.equal(String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer())), 'RIFF');
+  assert.equal(bytes.getUint32(24, true), 24000);
+  assert.equal(bytes.getUint16(34, true), 16);
+  assert.equal(bytes.getInt16(44, true), -32768);
+  assert.equal(bytes.getInt16(48, true), 32767);
 });
