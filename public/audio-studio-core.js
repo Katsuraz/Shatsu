@@ -83,6 +83,7 @@ export class LocalAudioStudio {
     this.context = null;
     this.nodes = null;
     this.settings = normalizeAudioSettings(null);
+    this.abMode = 'processed';
   }
 
   async load(file, metadata = {}) {
@@ -122,6 +123,11 @@ export class LocalAudioStudio {
       this.applySettings(this.settings);
       return { audio, duration: audio.duration };
     } catch (error) { this.destroy(); throw error; }
+  }
+
+  setABMode(mode) {
+    this.abMode = mode === 'original' ? 'original' : 'processed';
+    return this.applySettings({ ...this.settings, bypass: this.abMode === 'original' });
   }
 
   applySettings(input) {
