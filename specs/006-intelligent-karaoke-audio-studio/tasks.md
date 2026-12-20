@@ -14,9 +14,9 @@
 - [x] T009 Add parser, matcher and timeline unit tests.
 
 ## Karaoke experience
-- [ ] T010 Add responsive Karaoke panel, full-screen mode and compact mode.
-- [ ] T011 Add typography, theme, auto-scroll, reduced-motion and accessibility controls.
-- [ ] T012 Integrate Karaoke with room snapshots without changing provider playback or sharing local display settings.
+- [x] T010 Add responsive Karaoke panel, full-screen mode and compact mode.
+- [x] T011 Add typography, theme, auto-scroll, reduced-motion and accessibility controls.
+- [x] T012 Integrate Karaoke with room snapshots without changing provider playback or sharing local display settings.
 - [ ] T013 Add malformed/imported lyrics and reconnect regression coverage.
 
 ## Audio Studio core
