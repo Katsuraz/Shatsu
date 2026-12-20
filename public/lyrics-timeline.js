@@ -23,10 +23,10 @@ export class KaraokeTimeline {
     return this.update();
   }
 
-  setPlayback(snapshot, serverOffsetMs = this.serverOffsetMs) {
+  setPlayback(snapshot, serverOffsetMs = this.serverOffsetMs, nowMs = Date.now()) {
     this.playback = snapshot?.playback || snapshot || null;
     this.serverOffsetMs = Number.isFinite(serverOffsetMs) ? serverOffsetMs : 0;
-    return this.update();
+    return this.update(nowMs);
   }
 
   setManualOffset(offsetMs) {
