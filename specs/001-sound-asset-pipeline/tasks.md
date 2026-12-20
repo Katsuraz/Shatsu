@@ -3,12 +3,12 @@
 **Status:** Ready for implementation. Format and budget decisions are resolved; Android WebView runtime validation remains a release gate.
 
 ## 1. Catalog and manifest
-- [ ] T001 Define a source-neutral descriptor for every existing cue while preserving stable IDs/categories.
-- [ ] T002 Add an asset manifest schema with provenance, license, attribution, review status, path, format, size, and duration metadata; allow only mono 16-bit PCM WAV at 22.05 kHz, max 128 KiB and 500 ms.
-- [ ] T003 Add a manifest loader/validator that rejects duplicate IDs, unknown cue IDs, unsafe paths, remote URLs, and incomplete approval metadata.
-- [ ] T004 Keep the initial shipped manifest empty or synthesis-only until original/verified assets are ready.
+- [x] T001 Define a source-neutral descriptor for every existing cue while preserving stable IDs/categories.
+- [x] T002 Add an asset manifest schema with provenance, license, attribution, review status, path, format, size, and duration metadata; allow only mono 16-bit PCM WAV at 22.05 kHz, max 128 KiB and 500 ms.
+- [x] T003 Add a manifest loader/validator that rejects duplicate IDs, unknown cue IDs, unsafe paths, remote URLs, and incomplete approval metadata.
+- [x] T004 Keep the initial shipped manifest empty or synthesis-only until original/verified assets are ready.
 
-## 2. Playback service
+## Implementation notes\n- T001–T004 implemented on the Spec Kit adoption branch: every catalog cue now declares a source-neutral `synth` descriptor; a strict manifest validator enforces known cue IDs, unique entries, safe `sounds/` paths, WAV/PCM metadata, size/duration budgets, and approved provenance. The initial manifest is intentionally empty, so existing synthesized playback remains the only active source.\n- Automated validator tests were added; execution is pending a GitHub Actions run or local test environment.\n\n## 2. Playback service
 - [ ] T005 Refactor source resolution behind the existing cue playback entry point without changing event callers.
 - [ ] T006 Add local asset playback with master/category/per-event volume handling.
 - [ ] T007 Apply pitch via AudioBufferSourceNode playbackRate and document that pitch changes also alter playback speed and duration.
