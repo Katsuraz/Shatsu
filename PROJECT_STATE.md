@@ -332,3 +332,5 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Follow-up R1 refinement: route state is exposed as a body data attribute for responsive layout; secondary destinations use a compact persistent player on desktop and mobile. Added explicit focus targets for Listen and Room.
 - Static source inspection found no duplicate HTML IDs, all five navigation controls are present, and route panels are wired for Discover, Library, Room and Settings.
 - R1 implementation is still not runtime-verified. Navigation unit tests have been added but have not been executed. Android source changes have not been compiled.
+
+- Added DOM-level navigation tests for active panel visibility, aria-current selection, route announcements, focus on explicit navigation and no focus stealing on browser history restoration. T011 is complete; T012 remains deferred to the consolidated verification pass.
