@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanArtwork, cleanTrack, MusicLibrary, normalizeLibrary, trackKey } from '../public/library.js';
+import { cleanArtwork, cleanTrack, filterTracks, MusicLibrary, normalizeLibrary, trackKey } from '../public/library.js';
 import { RoomStore } from '../lib/rooms.js';
 
 const youtube = { provider: 'youtube', videoId: 'M7lc1UVf-VE', title: 'Example video', artist: 'Example' };
@@ -159,4 +159,17 @@ test('failed local storage writes do not mutate the in-memory library', () => {
   assert.equal(library.data.favorites.length, 0);
   assert.throws(() => library.createPlaylist('Cannot save'), /could not save/);
   assert.equal(library.data.playlists.length, 0);
+});
+
+test('collection filtering searches title and artist without changing order', () => {
+  const tracks = [
+    { ...youtube, artist: 'Example Artist' },
+    { ...spotify, title: 'Night Drive', artist: 'Various' },
+    audius
+  ];
+  assert.deepEqual(filterTracks(tracks, { query: 'example' }).map(trackKey), [trackKey(youtube)]);
+  assert.deepEqual(filterTracks(tracks, { provider: 'spotify' }).map(trackKey), [trackKey(spotify)]);
+  assert.deepEqual(filterTracks(tracks, { query: 'song', provider: 'audius' }).map(trackKey), [trackKey(audius)]);
+  assert.deepEqual(filterTracks(tracks, { query: 'missing' }), []);
+  assert.deepEqual(filterTracks(tracks).map(trackKey), tracks.map(trackKey));
 });
