@@ -323,3 +323,8 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Added `tests/navigation.test.js` for route validation and deep-link query preservation; added the module to `npm run check`.
 - This is the navigation foundation only. It is not yet wired into the current DOM; shell markup, lifecycle integration, responsive presentation and Android Back delegation remain open.
 - No test command or build was run. GitHub Actions has no push workflow run associated with the latest branch head at this checkpoint.
+
+- R1 implementation checkpoint: added five room destination controls and route-owned panels for Discover, Library, Room and Settings while keeping the player DOM persistent.
+- Wired room entry/leave to Listen/Home, added responsive navigation and a compact persistent player on secondary destinations, and added Android Back priority: close open dialog, return to Listen, then confirm leaving the room.
+- Android Back confirmation uses a narrow no-argument native bridge; Home delegates to normal WebView/activity Back.
+- R1 T006–T010 are marked complete. T011–T012 remain open. No tests, Android build, browser runtime QA or release build were run.
