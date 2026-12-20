@@ -255,6 +255,14 @@ export function initLibraryUI({ act, isHost, getState, showToast }) {
     finally { event.target.value = ''; }
   });
   window.addEventListener('shatsu:librarychange', render);
+  window.addEventListener('storage', event => {
+    if (event.key === 'shatsu.library.v2' || event.key === null) {
+      if (library.reload()) {
+        activePlaylistId = library.data.playlists.some(p => p.id === activePlaylistId) ? activePlaylistId : null;
+        render();
+      }
+    }
+  });
   window.addEventListener('shatsu:recentchange', () => { if (activeView === 'recent') render(); });
   window.addEventListener('shatsu:roomstate', likeState);
   render();
