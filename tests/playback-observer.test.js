@@ -94,5 +94,5 @@ test('an ended track followed by replay creates a distinct qualifying session', 
   observer.observe(snapshot({ positionSeconds: 12 }), 32000);
   observer.observe(snapshot({ positionSeconds: 16 }), 36000);
   assert.notEqual(observer.snapshot().id, firstId);
-  assert.equal(saved.length, 2);
+  assert.equal(saved.filter(event => event.newlyQualified).length, 2);
 });
