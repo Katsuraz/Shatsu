@@ -132,6 +132,25 @@
           <div class="destination-heading"><span class="eyebrow small">YOUR SHATSU</span><h2 id="settings-heading" tabindex="-1">Settings</h2><p>Personal playback connections and interface preferences.</p></div>
         <div class="panel spotify-panel"><div class="panel-heading"><h2>Spotify</h2><span class="chip subdued">PREMIUM</span></div><p id="spotify-status">Spotify authorization is loading…</p><button type="button" id="spotify-connect" class="spotify-connect">Connect Spotify</button><p class="tiny-provider-note">Each listener connects their own account. Spotify playback is controlled via the official Web API, not re-streamed.</p></div>
         <button id="sound-studio-open" class="sound-studio-open" type="button">♫ Sound Studio</button>
+        <section id="audio-studio-panel" class="panel audio-studio-panel" aria-labelledby="audio-studio-title">
+          <div class="panel-heading"><h2 id="audio-studio-title">Audio Studio</h2><span class="chip subdued">LOCAL FILES</span></div>
+          <p class="audio-studio-note">Process a file you choose on this device. This studio never touches room music from YouTube, Audius or Spotify.</p>
+          <label class="audio-studio-file" for="audio-studio-file">Choose audio file<input id="audio-studio-file" type="file" accept="audio/*"></label>
+          <p id="audio-studio-status" class="audio-studio-status" role="status" aria-live="polite">Choose a short audio file to start. Maximum 20 MiB and 120 seconds.</p>
+          <div id="audio-studio-preview" class="audio-studio-preview"></div>
+          <div class="audio-studio-toolbar"><label for="audio-studio-preset">Preset</label><select id="audio-studio-preset"></select><button type="button" id="audio-studio-ab">A/B: Processed</button><label><input id="audio-studio-bypass" type="checkbox"> Bypass effects</label></div>
+          <div class="audio-studio-effects">
+            <label>Gain <input id="audio-gain" type="range" min="0" max="2" step=".05"><output id="audio-gain-value"></output></label>
+            <label>Low EQ <input id="audio-low" type="range" min="-12" max="12" step="1"><output id="audio-low-value"></output></label>
+            <label>Mid EQ <input id="audio-mid" type="range" min="-12" max="12" step="1"><output id="audio-mid-value"></output></label>
+            <label>High EQ <input id="audio-high" type="range" min="-12" max="12" step="1"><output id="audio-high-value"></output></label>
+            <label>Compressor threshold <input id="audio-threshold" type="range" min="-40" max="0" step="1"><output id="audio-threshold-value"></output></label>
+            <label>Compressor ratio <input id="audio-ratio" type="range" min="1" max="20" step=".5"><output id="audio-ratio-value"></output></label>
+            <label>Limiter ceiling <input id="audio-limiter" type="range" min="-6" max="0" step=".5"><output id="audio-limiter-value"></output></label>
+          </div>
+          <div class="audio-studio-order"><label for="audio-studio-order">Effect order</label><select id="audio-studio-order" size="3"></select><div><button type="button" id="audio-studio-up">Move up</button><button type="button" id="audio-studio-down">Move down</button></div></div>
+          <button type="button" id="audio-studio-export" disabled>Export processed audio</button>
+        </section>
         </section>
         <div class="hint">YouTube's official video player remains visible. Some videos may not allow embedding. Playback requires a tap on some devices.</div>
         <a id="open-original-youtube" class="external-song-link" href="https://www.youtube.com/" hidden>↗ Open this song on YouTube in Brave (outside Shatsu sync)</a>
