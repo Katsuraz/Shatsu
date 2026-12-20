@@ -350,3 +350,6 @@ body[data-shatsu-route="room"] .room-sidebar:not([hidden]){display:flex}
 .timeline-dialog form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .timeline-dialog button{min-height:38px;padding:8px 11px;border:1px solid #665477;border-radius:9px;background:#33263e;color:#fff}
 @media(max-width:600px){.timeline-insights{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.timeline-stat{padding:10px 8px}.timeline-stat strong{font-size:1rem}.timeline-stat span{font-size:.63rem}.timeline-event{gap:8px;padding:9px}.timeline-event>img,.timeline-art-fallback{width:40px;height:40px;flex-basis:40px}.timeline-remove{font-size:.62rem;padding:5px 7px}}
+
+.timeline-load-more{display:block;margin:12px auto 2px;min-height:38px;padding:8px 14px;border:1px solid #5c4b6c;border-radius:9px;background:#2b2235;color:#eadcf8;font-size:.75rem;font-weight:750;cursor:pointer}
+.timeline-load-more[hidden]{display:none}
