@@ -350,4 +350,4 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Added collection filter logic with tests for title/artist search and provider filtering; added tests for unique playlist IDs and cross-tab reload. R2 T006–T010 remain complete. T011 remains open for the remaining acceptance coverage, and T012 stays deferred until the consolidated verification pass.
 
 - CI caught one stale-object assertion in the playlist reorder test after the model was changed to commit immutable snapshots. The test now re-reads the committed playlist state; the corrected test commit `22d476e8dedabcb58ba042d969d31acd8435e612` passed Shatsu CI.
-- Follow-up integration routes the Discover “add to playlist” action through the shared in-app playlist dialog. The latest UI integration commit is awaiting its own CI result.
+- Follow-up integration routes the Discover “add to playlist” action through the shared in-app playlist dialog. The latest UI integration commit `77c9586cc93796b48b98e6b89e5816f294b9679f` also passed Shatsu CI.
