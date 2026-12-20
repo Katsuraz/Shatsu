@@ -317,7 +317,7 @@ function observeLocalPlayback() {
     playbackObserver.observe({
       provider: 'youtube', trackId: pb.videoId, title: pb.title,
       artist: pb.artist || '', artwork: pb.videoId ? `https://i.ytimg.com/vi/${encodeURIComponent(pb.videoId)}/mqdefault.jpg` : '',
-      playing, positionSeconds, durationSeconds
+      playing, ended: Boolean(playerReady && player?.getPlayerState() === YT_ENDED), positionSeconds, durationSeconds
     });
   } else if (pb.provider === 'audius') {
     const audio = dom.audiusAudio;
@@ -325,7 +325,7 @@ function observeLocalPlayback() {
     playbackObserver.observe({
       provider: 'audius', trackId: pb.trackId, title: pb.title,
       artist: pb.artist || '', artwork: pb.artwork || pb.image || '',
-      playing: Boolean(activeTrack && !audio.paused && !audio.ended),
+      playing: Boolean(activeTrack && !audio.paused && !audio.ended), ended: Boolean(activeTrack && audio.ended),
       positionSeconds: Number(audio.currentTime) || 0,
       durationSeconds: Number.isFinite(audio.duration) ? audio.duration : 0
     });
