@@ -318,3 +318,8 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - Defined route/deep-link/history contracts, responsive layouts, accessibility, dialog priority and Android Back behavior.
 - R1 architecture tasks T008–T010 are complete. Implementation tasks T006–T012 remain open.
 - No app shell code, runtime tests, Android changes or build were performed in this checkpoint.
+
+- Added `public/navigation.js` with a closed route allowlist, room-aware fallback, URL hash serialization that preserves existing query parameters, browser history restoration and optional destination-panel activation.
+- Added `tests/navigation.test.js` for route validation and deep-link query preservation; added the module to `npm run check`.
+- This is the navigation foundation only. It is not yet wired into the current DOM; shell markup, lifecycle integration, responsive presentation and Android Back delegation remain open.
+- No test command or build was run. GitHub Actions has no push workflow run associated with the latest branch head at this checkpoint.
