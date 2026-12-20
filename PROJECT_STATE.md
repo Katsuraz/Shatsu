@@ -530,3 +530,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Added a Music Timeline navigation destination with provider/date filters, 7/30/90-day insights, chronological play sessions, top tracks, export, removal and clear confirmation. Discover's prior recent list is now labeled as recent selections.
 - Added core/storage, observer, Spotify observation, provider identity, local-only isolation and route tests. T009 and T015 are marked complete at source/test-review level.
 - Current exact-head CI is not yet confirmed. R5 T016–T017 remain open. Desktop/Android runtime behavior remains deferred to R6; no app build, deployment or merge was performed.
+
+
+## 22. R4/R5 automated verification evidence
+
+- GitHub Actions workflow run: [50683965432](https://github.com/Katsuraz/Shatsu/actions/runs/50683965432)
+- Tested commit: 55b8258e8dd8a2c621196047153f1365a140a4ae
+- Result: `npm run check` passed and `npm test` passed.
+- The tested commit includes the R4 source fixes and the R5 Music Timeline implementation, provider observation wiring, UI, and automated tests.
+- Commits after the tested code head through 3796945e1643e3a814b6f6e9ac4ce5c454d8f7d2 were documentation/task-state updates only. No source or test code changed after the successful run.
+- R4 T024–T025 and R5 T016–T017 are marked complete for automated CI. Browser, Android WebView, low-memory, and two-listener runtime QA remains deferred to R6.
