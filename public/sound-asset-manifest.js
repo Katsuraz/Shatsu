@@ -30,3 +30,9 @@ export function validateSoundAssetManifest(manifest){
  }
  return {valid:errors.length===0,errors,assets};
 }
+
+export function resolveSoundSource(cueId,assets){
+ if(!CUE_IDS.has(cueId))return {type:'none'};
+ const asset=Array.isArray(assets)?assets.find(entry=>entry&&entry.cueId===cueId):null;
+ return asset?{type:'asset',asset}:{type:'synth'};
+}
