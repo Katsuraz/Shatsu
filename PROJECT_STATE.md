@@ -618,3 +618,17 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Foreground/background behavior and audio focus remain a technical gate; no silent keep-alive, fake foreground service or claim of unsupported spatial/background playback.
 - Spec commit: 7af80b4308b50c87530426dbe7a4f700ec5dbb7f. Plan commit: 27f82318b4c3968108340fd0c6eb2fc1ca1503f7. Task commit: c7a8a2a345d04b509365fd641e8750d274640573.
 - This is specification and planning work only. No soundscape engine, audio assets, APK build, merge, deployment or release has been created.
+
+
+## 31. Adventuring Ambient implementation research — 2026-12-21
+
+- Added `specs/009-shatsu-music-experience/research-adventuring-ambient.md` with a researched technical architecture, audio graph, Android lifecycle, event scheduler, spatial/acoustic model, mixing policy, world schema, asset-license manifest, performance budgets, test strategy and implementation sequence.
+- Source audit confirmed the current Android app is a Java Activity + remote WebView. The existing `RoomPlaybackService` is Audius-specific and must not be reused as the ambient engine.
+- Recommended direction: native Android ambient service controlled by a narrow WebView bridge. Start with a bounded PCM mixer using Android audio output APIs; evaluate Oboe/AAudio as the higher-quality backend after profiling rather than introducing NDK complexity without evidence.
+- Web Audio API remains useful for prototyping and desktop preview, but is not the production Android background owner.
+- Spatial audio must degrade honestly: stereo panning/distance/filtering baseline, optional HRTF or Android Spatializer only when supported. No blanket claim of head-tracked 3D.
+- Random event engine uses weighted pools, seeded deterministic scheduling, cooldowns, anti-repeat memory, concurrency caps, quiet gaps and slowly evolving scene states.
+- Music/ambience balance is manual and conservative because Shatsu cannot capture or analyze YouTube Music audio. No audio extraction, capture, proxying or provider-audio processing.
+- Added explicit asset provenance/license requirements, compact starter-pack budgets, and automated + physical-device QA criteria.
+- Research documentation commit: d03282ca7d4631a2acf7e640b17e8bbbdf96a79e.
+- No ambient engine, bundled audio assets, APK build, merge, deployment or release has been created.
