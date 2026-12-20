@@ -334,3 +334,5 @@ This is a planning baseline, not a claim that each workstream is fully specified
 - R1 implementation is still not runtime-verified. Navigation unit tests have been added but have not been executed. Android source changes have not been compiled.
 
 - Added DOM-level navigation tests for active panel visibility, aria-current selection, route announcements, focus on explicit navigation and no focus stealing on browser history restoration. T011 is complete; T012 remains deferred to the consolidated verification pass.
+
+- R1 verification: GitHub Actions `Shatsu CI` completed successfully for code-and-test commit `0c4850f460834907b1e1f69f248fc2c7bf58247d`. Subsequent commits in this checkpoint only updated task/state documentation. R1 T001–T012 are complete. This was CI verification only; no Android APK or release build was produced, and browser/Android manual runtime QA remains part of consolidated QA.
