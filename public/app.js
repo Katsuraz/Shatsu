@@ -2,6 +2,7 @@ import { SpotifyController } from './spotify.js';
 import { AudiusRoomPlayer } from './audius.js';
 import { initDiscovery, rememberRecent } from './discover.js';
 import { initLibraryUI } from './library-ui.js';
+import { createNavigation } from './navigation.js';
 // Shatsu 0.1.0: browser-side room client. No music files are proxied, downloaded or re-streamed.
 const $ = id => document.getElementById(id);
 const dom = {
@@ -19,6 +20,7 @@ const dom = {
   audiusCard: $('audius-card'), audiusAudio: $('audius-audio'), nativeBackgroundBtn: $('native-background-btn'), nativeBackgroundNote: $('native-background-note'), externalYoutube: $('open-original-youtube')
 };
 let mode = 'create', credentials = null, state = null, events = null;
+const navigation = createNavigation({ hasRoom: () => Boolean(credentials) });
 let player = null, playerReady = false, youtubeReady = false, playerVideo = null;
 let userEnabledPlayback = false, suppressPlayerEventsUntil = 0;
 let nativeBackground = false;
@@ -115,6 +117,7 @@ async function enterRoom(data) {
   localStorage.setItem('shatsu.name', dom.nickname.value.trim());
   window.history.replaceState(null, '', `/?room=${encodeURIComponent(data.code)}`);
   dom.lobby.hidden = true; dom.room.hidden = false;
+  navigation.navigate('listen', { replace: true, focus: false });
   document.title = `Shatsu · ${data.code}`;
   try { nativeBackground = nativeAudioAvailable && Boolean(window.ShatsuAndroid.isBackgroundEnabled(data.code)); }
   catch { nativeBackground = false; }
@@ -365,6 +368,7 @@ async function leaveRoom() {
   credentials = null; state = null; player = null; playerReady = false; playerVideo = null; userEnabledPlayback = false;
   const node = document.getElementById('youtube-player'); if (!node) { const div = document.createElement('div'); div.id = 'youtube-player'; $('video-area').append(div); }
   dom.room.hidden = true; dom.lobby.hidden = false;
+  navigation.navigate('home', { replace: true, focus: false });
   window.history.replaceState(null, '', '/'); document.title = 'Shatsu — listen together';
 }
 
@@ -555,5 +559,6 @@ initDiscovery({
   armPlayback: () => { userEnabledPlayback = true; dom.start.hidden = true; }
 });
 initLibraryUI({ act, isHost, getState: () => state, showToast });
+navigation.start();
 loadYouTubeApi();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
