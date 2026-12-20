@@ -33,6 +33,7 @@ export function createNavigation({
 
   function render(route, { announce = true } = {}) {
     current = normalizeRoute(route, hasRoom());
+    documentRef.body.dataset.shatsuRoute = current;
     for (const panel of documentRef.querySelectorAll('[data-route-panel]')) {
       const active = panel.dataset.routePanel === current;
       panel.hidden = !active;
