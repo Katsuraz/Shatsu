@@ -1,0 +1,24 @@
+# R6 — Integrated Polish and Consolidated QA Tasks
+
+## Source and security audit
+- [ ] T001 Review route ownership and R1–R5 integration for duplicate/hidden controls and state leaks.
+- [ ] T002 Review server room authorization, SSE, request limits, abuse controls and volatile room lifecycle.
+- [ ] T003 Review Android JavaScript bridge exposure, external navigation and cleartext policy.
+- [ ] T004 Review local file/lyrics/audio/history data boundaries and export contents.
+
+## Android integration
+- [x] T005 Add Android WebView system file picker support for local LRC/TXT and audio imports.
+- [ ] T006 Verify picker MIME filters, cancel/reselect, content URI access and activity lifecycle.
+- [ ] T007 Verify Android fullscreen, Back navigation, external Spotify handoff and Audius background service.
+
+## Accessibility and performance
+- [ ] T008 Complete keyboard, focus, screen-reader, contrast and reduced-motion review across all routes.
+- [ ] T009 Review responsive layouts, max-sized Timeline history, Audio Studio memory and cleanup.
+- [ ] T010 Fix all critical/high source findings and document accepted residual risks.
+
+## Consolidated verification
+- [ ] T011 Run npm run check and npm test on the exact final branch head.
+- [ ] T012 Run Android Gradle debug build in CI after explicit user authorization.
+- [ ] T013 Complete desktop browser, Android WebView and two-listener QA in one consolidated pass.
+- [ ] T014 Record exact CI/build/runtime evidence in PROJECT_STATE.md.
+- [ ] T015 Ask before any merge, deploy, public release or production configuration change.
