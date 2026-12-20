@@ -23,6 +23,7 @@ test('enforces duration, channel and decoded-memory budgets', () => {
 });
 test('normalizes bounded settings and preset defaults', () => {
   assert.deepEqual(normalizeAudioSettings({ preset: 'Warm' }).low, 3);
+  assert.equal(normalizeAudioSettings({ preset: 'Custom', gain: 1.4 }).preset, 'Custom');
   const value = normalizeAudioSettings({ gain: 99, low: -99, ratio: 0, bypass: true });
   assert.equal(value.gain, 2);
   assert.equal(value.low, -12);
@@ -37,9 +38,9 @@ test('stores only normalized settings and tolerates unavailable storage', () => 
   assert.equal(loadAudioSettings(storage).high, 7);
   assert.equal(saveAudioSettings({ gain: 1 }, { setItem() { throw new Error('blocked'); } }), false);
 });
-test('export capability reports only detected MediaRecorder formats', () => {
+test('export capability reports only formats with an implemented renderer', () => {
   const result = detectAudioExportSupport({ MediaRecorder: { isTypeSupported: type => type.startsWith('audio/webm') } });
-  assert.deepEqual(result.supported, ['audio/webm;codecs=opus']);
+  assert.deepEqual(result.supported, []);
   assert.equal(result.fallback, 'none');
   const wavSupport = detectAudioExportSupport({ OfflineAudioContext: class {} });
   assert.deepEqual(wavSupport.supported, ['audio/wav']);
