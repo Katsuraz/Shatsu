@@ -17,7 +17,9 @@ export function initAudioStudioUI() {
   const moveUp = get('audio-studio-up');
   const moveDown = get('audio-studio-down');
   const exportButton = get('audio-studio-export');
-  const session = new LocalAudioStudio();
+  let session;
+  try { session = new LocalAudioStudio(); }
+  catch (error) { file.disabled = true; status.textContent = error.message; return; }
   let settings = loadAudioSettings();
   let originalMode = false;
 
