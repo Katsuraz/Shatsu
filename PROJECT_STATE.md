@@ -484,3 +484,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Added `tests/audio-studio-core.test.js` for file limits, settings normalization/storage, effect order, export capability reporting and graph/object-URL cleanup.
 - T014–T016 and T018–T019 are marked implemented at source/test level. T017 A/B comparison, T020–T022 UI and platform/privacy integration, T023–T025 consolidated verification remain open.
 - Browser/Android Web Audio and export behavior is not runtime-verified. CI for the new core is pending; no app build, deployment or merge was performed.
+
+
+## 17. R4 implementation checkpoint — Audio Studio interface
+
+- Added `public/audio-studio-ui.js` and a separate Audio Studio panel under Settings, distinct from the existing UI Sound Studio.
+- Added local audio-file selection and preview, preset selection, gain/EQ/compressor/limiter controls, effect bypass, original/processed A-B switching, and effect-chain reordering.
+- Settings persist locally through the versioned settings model. The UI disables file loading with a clear message when Web Audio is unavailable.
+- Export remains visibly disabled because the renderer is not implemented yet; capability detection does not claim an export format that the app cannot produce.
+- T017 is implemented. T020 is in progress (import/preview/effects/presets are present; export UI is intentionally gated), and T021–T025 remain open. No provider playback element is passed to the Audio Studio session.
+- Source implementation only; CI is pending and desktop/Android runtime behavior is not verified. No app build, deployment or merge was performed.
