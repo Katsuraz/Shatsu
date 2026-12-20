@@ -503,3 +503,11 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - Added WAV header/sample encoding tests and updated capability detection to report WAV only when the offline renderer exists.
 - T018 and T020–T021 are now implemented at source level. T022 privacy/provider isolation review and T023–T025 consolidated verification remain open.
 - Export and Web Audio behavior still need browser/Android runtime verification. CI for the latest commits is pending. No app build, deployment or merge was performed.
+
+
+## 19. R4 acceptance coverage and isolation review
+
+- Added a regression test proving a recovered authoritative room snapshot replaces stale local Karaoke timing and recalculates the active line using the refreshed server clock offset.
+- Existing parser tests cover malformed LRC timestamps, size/line bounds and plain-text import. Audio Studio tests cover local graph ownership, settings, effect order, A/B switching and WAV encoding.
+- Source review confirms the Karaoke and Audio Studio modules do not call room mutation APIs, upload local files/lyrics, or accept/connect provider playback elements. T013 and T022 are marked complete at source/test level.
+- T023 privacy/security/accessibility review and T024–T025 consolidated CI/evidence remain open. Runtime QA is still deferred to R6.
