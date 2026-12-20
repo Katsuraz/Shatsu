@@ -226,3 +226,8 @@ These are ECC-inspired, Shatsu-specific instructions modeled on the repository-l
 - Updated `npm run check` to syntax-check the validator. `npm test` automatically discovers the new test file.
 - Implemented T005–T009: the existing cue playback entry point now supports validated local WAV sources, lazy fetch/decode caching, master/category/per-cue gain, playback-rate pitch, synthesized fallback, and shared voice/pagehide cleanup. Added pure source-resolution coverage for T011.
 - Tests have not yet been executed in this GitHub-only editing pass. Do not treat implementation as runtime-verified; next is full automated verification and browser/Android QA.
+
+
+- Added the formal manifest JSON Schema at `specs/001-sound-asset-pipeline/asset-manifest.schema.json`; it matches the runtime validator's cue allowlist, local WAV path pattern, PCM metadata, budgets, and approved provenance contract.
+- Corrected the source-resolution test import and normalized Spec Kit task/document formatting. T010 and T015 are now marked complete. T012–T014 and T016–T017 remain open pending automated execution, review, and consolidated QA.
+- GitHub Actions reports no push workflow runs for the latest commits, so there is no CI evidence yet. No test build was created.
