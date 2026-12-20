@@ -48,7 +48,7 @@ export class RoomRecoveryController {
           this.onStatus(failure);
           this.onTerminal(failure);
         } else {
-          this.onStatus(failure === 'temporary' ? 'unavailable' : 'session-expired');
+          this.onStatus('unavailable');
         }
         return false;
       } finally {
