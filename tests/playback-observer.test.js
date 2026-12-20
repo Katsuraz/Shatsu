@@ -66,7 +66,7 @@ test('invalid or non-playing observations never create listening time', () => {
   const observer = new PlaybackObserver();
   observer.observe(snapshot({ playing: false, positionSeconds: 0 }), 1000);
   observer.observe(snapshot({ playing: false, positionSeconds: 50 }), 2000);
-  assert.equal(observer.snapshot().listenedMs, 0);
+  assert.equal(observer.snapshot(), null);
   observer.observe({ provider: 'unknown', trackId: 'x' }, 3000);
   assert.equal(observer.snapshot(), null);
 });
@@ -79,7 +79,7 @@ test('paused initial room tracks do not create a premature session', () => {
   assert.equal(observer.snapshot().playedAt, 60000);
 });
 
-test('ended and restarted playback creates a distinct qualifying session', () => {
+test('an ended track followed by replay creates a distinct qualifying session', () => {
   const saved = [];
   const observer = new PlaybackObserver({ onQualified: event => saved.push(event) });
   observer.observe(snapshot({ positionSeconds: 0, durationSeconds: 180 }), 1000);
