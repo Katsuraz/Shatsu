@@ -17,7 +17,10 @@ export class PlaybackObserver {
     const key = identity(snapshot);
     if (!key) { this.finish(); return null; }
     const isAdvancingCandidate = snapshot.playing === true && Number.isFinite(snapshot.positionSeconds) && snapshot.positionSeconds >= 0;
-    if (!this.session || this.session.key !== key) {
+    if (snapshot.ended === true) { this.finish(); return null; }
+    const restarted = this.session?.key === key && isAdvancingCandidate
+      && this.session.lastPosition !== null && this.session.lastPosition > 10 && snapshot.positionSeconds < 3;
+    if (!this.session || this.session.key !== key || restarted) {
       this.finish();
       if (!isAdvancingCandidate) return null;
       this.session = {
