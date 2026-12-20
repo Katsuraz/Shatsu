@@ -249,6 +249,14 @@ public final class MainActivity extends Activity {
         browser.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
                                                        FileChooserParams params) {
+                Uri page = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
+                Uri trusted = Uri.parse(serverUrl == null ? "" : serverUrl);
+                if (page.getHost() == null || trusted.getHost() == null
+                    || !page.getHost().equalsIgnoreCase(trusted.getHost())
+                    || !String.valueOf(page.getScheme()).equalsIgnoreCase(String.valueOf(trusted.getScheme()))) {
+                    callback.onReceiveValue(null);
+                    return true;
+                }
                 if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
                 fileChooserCallback = callback;
                 pendingFileChooserParams = params;
@@ -640,8 +648,16 @@ public final class MainActivity extends Activity {
             if (callback != null) {
                 Uri[] result = null;
                 if (resultCode == RESULT_OK && params != null) {
-                    try { result = params.parseResult(resultCode, data); }
-                    catch (Exception ignored) { result = null; }
+                    try {
+                        Uri[] selected = params.parseResult(resultCode, data);
+                        if (selected != null) {
+                            ArrayList<Uri> safe = new ArrayList<>();
+                            for (Uri uri : selected) {
+                                if (uri != null && "content".equalsIgnoreCase(uri.getScheme())) safe.add(uri);
+                            }
+                            result = safe.isEmpty() ? null : safe.toArray(new Uri[0]);
+                        }
+                    } catch (Exception ignored) { result = null; }
                 }
                 callback.onReceiveValue(result);
             }
