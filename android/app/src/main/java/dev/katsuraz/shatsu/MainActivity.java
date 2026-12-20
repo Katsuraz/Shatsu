@@ -639,7 +639,11 @@ public final class MainActivity extends Activity {
                         if (selected != null) {
                             ArrayList<Uri> safe = new ArrayList<>();
                             for (Uri uri : selected) {
-                                if (uri != null && "content".equalsIgnoreCase(uri.getScheme())) safe.add(uri);
+                                if (uri != null && "content".equalsIgnoreCase(uri.getScheme())) {
+                                    try (InputStream stream = getContentResolver().openInputStream(uri)) {
+                                        if (stream != null) safe.add(uri);
+                                    } catch (Exception ignored) { }
+                                }
                             }
                             result = safe.isEmpty() ? null : safe.toArray(new Uri[0]);
                         }
