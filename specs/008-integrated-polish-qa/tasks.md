@@ -13,7 +13,7 @@
 
 ## Accessibility and performance
 - [ ] T008 Complete keyboard, focus, screen-reader, contrast and reduced-motion review across all routes.
-- [ ] T009 Review responsive layouts, max-sized Timeline history, Audio Studio memory and cleanup.
+- [x] T009 Review responsive layouts, max-sized Timeline history, Audio Studio memory and cleanup (source-level review; runtime profiling remains in T013).
 - [ ] T010 Fix all critical/high source findings and document accepted residual risks.
 
 ## Consolidated verification
