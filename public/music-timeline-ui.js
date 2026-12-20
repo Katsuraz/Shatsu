@@ -20,6 +20,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
   const insights = get('timeline-insights');
   const exportButton = get('timeline-export');
   const clearButton = get('timeline-clear');
+  const loadMore = get('timeline-load-more');
   const dialog = get('timeline-clear-dialog');
 
   function renderInsights(records) {
@@ -49,6 +50,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
     }
   }
 
+  let visibleCount = 50;
   function render() {
     const all = getEvents();
     const days = Number(range.value) || 30;
@@ -70,7 +72,7 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
       list.append(empty);
       return;
     }
-    for (const event of selected) {
+    for (const event of selected.slice(0, visibleCount)) {
       const row = document.createElement('article'); row.className = 'timeline-event';
       if (event.artwork) {
         const art = document.createElement('img'); art.src = event.artwork; art.alt = ''; art.loading = 'lazy'; art.referrerPolicy = 'no-referrer';
@@ -93,10 +95,13 @@ export function initMusicTimelineUI({ getEvents = () => [], getStorageAvailable 
       row.append(copy, remove);
       list.append(row);
     }
+    loadMore.hidden = selected.length <= visibleCount;
+    loadMore.textContent = `Load ${Math.min(50, selected.length - visibleCount)} older plays`;
   }
 
-  provider.addEventListener('change', render);
-  range.addEventListener('change', render);
+  provider.addEventListener('change', () => { visibleCount = 50; render(); });
+  range.addEventListener('change', () => { visibleCount = 50; render(); });
+  loadMore.addEventListener('click', () => { visibleCount += 50; render(); });
   exportButton.addEventListener('click', () => {
     const records = getEvents();
     if (!records.length) return;
