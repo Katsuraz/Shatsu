@@ -251,8 +251,10 @@ public final class MainActivity extends Activity {
                                                        FileChooserParams params) {
                 Uri page = Uri.parse(webView.getUrl() == null ? "" : webView.getUrl());
                 Uri trusted = Uri.parse(serverUrl == null ? "" : serverUrl);
+                int pagePort = page.getPort() >= 0 ? page.getPort() : ("https".equalsIgnoreCase(page.getScheme()) ? 443 : 80);
+                int trustedPort = trusted.getPort() >= 0 ? trusted.getPort() : ("https".equalsIgnoreCase(trusted.getScheme()) ? 443 : 80);
                 if (page.getHost() == null || trusted.getHost() == null
-                    || !page.getHost().equalsIgnoreCase(trusted.getHost())
+                    || !page.getHost().equalsIgnoreCase(trusted.getHost()) || pagePort != trustedPort
                     || !String.valueOf(page.getScheme()).equalsIgnoreCase(String.valueOf(trusted.getScheme()))) {
                     callback.onReceiveValue(null);
                     return true;
