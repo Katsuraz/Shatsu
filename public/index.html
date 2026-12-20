@@ -96,6 +96,14 @@
             <button type="button" data-library-view="playlists" aria-pressed="false">♫ Playlists</button>
             <button type="button" data-library-view="recent" aria-pressed="false">↺ Recent</button>
           </div>
+          <div class="library-filters">
+            <label class="sr-only" for="library-search">Search this collection</label>
+            <input id="library-search" type="search" placeholder="Search saved songs or playlists…" autocomplete="off">
+            <label class="sr-only" for="library-provider-filter">Filter by music provider</label>
+            <select id="library-provider-filter">
+              <option value="all">All providers</option><option value="youtube">YouTube</option><option value="audius">Audius</option><option value="spotify">Spotify</option>
+            </select>
+          </div>
           <p id="library-status" class="library-status" aria-live="polite">Your saved songs and playlists</p>
           <div id="library-content" class="library-content"></div>
           <div class="library-footer">
