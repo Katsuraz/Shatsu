@@ -109,6 +109,35 @@ export class MusicLibrary {
     this.data.playlists.splice(index, 1);
     this.persist();
   }
+  movePlaylist(id, toIndex) {
+    const fromIndex = this.data.playlists.findIndex(p => p.id === id);
+    if (fromIndex < 0) throw new Error('Playlist not found.');
+    if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= this.data.playlists.length)
+      throw new Error('Choose a valid playlist position.');
+    if (fromIndex === toIndex) return false;
+    const previous = [...this.data.playlists];
+    const [playlist] = this.data.playlists.splice(fromIndex, 1);
+    this.data.playlists.splice(toIndex, 0, playlist);
+    try { this.persist(); }
+    catch (error) { this.data.playlists = previous; throw error; }
+    return true;
+  }
+  moveInPlaylist(id, input, toIndex) {
+    const playlist = this.data.playlists.find(p => p.id === id);
+    if (!playlist) throw new Error('Playlist not found.');
+    const key = trackKey(input);
+    const fromIndex = playlist.songs.findIndex(song => trackKey(song) === key);
+    if (!key || fromIndex < 0) throw new Error('Song not found in playlist.');
+    if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= playlist.songs.length)
+      throw new Error('Choose a valid song position.');
+    if (fromIndex === toIndex) return false;
+    const previous = [...playlist.songs];
+    const [song] = playlist.songs.splice(fromIndex, 1);
+    playlist.songs.splice(toIndex, 0, song);
+    try { this.persist(); }
+    catch (error) { playlist.songs = previous; throw error; }
+    return true;
+  }
   renamePlaylist(id, name) {
     const p = this.data.playlists.find(p => p.id === id);
     const trimmed = String(name || '').trim();
