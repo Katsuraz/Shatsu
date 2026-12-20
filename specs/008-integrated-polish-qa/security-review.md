@@ -6,7 +6,7 @@
 
 - Room actions and SSE require a participant session token; SSE authorization occurs before streaming headers are sent.
 - Host-only playback mutations are enforced in RoomStore, while guests may queue and chat.
-- Room size is capped at 16 participants, queue at 60 entries, chat history at 80 messages, and each request JSON body at 16 KiB.
+- Room size is capped at 16 participants, queue at 60 entries, chat history at 80 messages, and each request JSON body at 16 KiB. Authenticated participants are limited to 120 room actions per 10 seconds and 6 chat messages per 10 seconds; HTTP 429 responses include Retry-After.
 - Room records expire after 12 hours of inactivity. The store is in process memory and is lost on server restart.
 - Static file resolution checks the resolved path remains inside the public directory.
 - Responses set nosniff, Referrer-Policy and X-Frame-Options headers; the server sets a restrictive CSP for scripts, frames, media, connections and forms.
@@ -20,7 +20,7 @@
 
 ### R6-RISK-01 — No trusted client-IP rate limiting
 
-Room creation, joining and catalog search do not have a reliable per-client network rate limiter. The app is deployed behind a reverse proxy, and blindly trusting X-Forwarded-For can be spoofed or misconfigured. Room/action bounds exist, but they do not stop high-volume unauthenticated room creation or search. Do not add an IP limiter until the hosting proxy's trusted client-IP behavior is verified.
+Room creation, joining and catalog search do not have a reliable per-client network rate limiter. Authenticated room actions are separately capped at 120 per 10 seconds per participant, with chat capped at 6 messages per 10 seconds. These participant limits do not prevent unauthenticated room-creation or catalog-search floods. The app is deployed behind a reverse proxy, and blindly trusting X-Forwarded-For can be spoofed or misconfigured. Room/action bounds exist, but they do not stop high-volume unauthenticated room creation or search. Do not add an IP limiter until the hosting proxy's trusted client-IP behavior is verified.
 
 ### R6-RISK-02 — SSE session token in query string
 
