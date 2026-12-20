@@ -40,3 +40,40 @@ test('export capability reports only detected MediaRecorder formats', () => {
   assert.deepEqual(result.supported, ['audio/webm;codecs=opus']);
   assert.equal(result.fallback, 'audio/wav');
 });
+
+test('local session owns and releases its object URL and audio graph', async () => {
+  const created = [], revoked = [];
+  const makeNode = () => ({ connect() { return this; }, disconnect() {}, gain: { value: 1 }, frequency: { value: 0 }, Q: { value: 0 }, threshold: { value: 0 }, ratio: { value: 1 }, attack: { value: 0 }, release: { value: 0 }, type: '' });
+  class FakeAudio extends EventTarget {
+    duration = 30;
+    preload = '';
+    src = '';
+    load() { queueMicrotask(() => this.dispatchEvent(new Event('loadedmetadata'))); }
+    pause() {}
+    play() { return Promise.resolve(); }
+    removeAttribute() { this.src = ''; }
+  }
+  class FakeContext {
+    destination = {};
+    createMediaElementSource() { return makeNode(); }
+    createGain() { return makeNode(); }
+    createBiquadFilter() { return makeNode(); }
+    createDynamicsCompressor() { return makeNode(); }
+    close() { return Promise.resolve(); }
+    resume() { return Promise.resolve(); }
+  }
+  const { LocalAudioStudio } = await import('../public/audio-studio-core.js');
+  const studio = new LocalAudioStudio({
+    AudioContextClass: FakeContext,
+    AudioClass: FakeAudio,
+    URLApi: { createObjectURL() { const url = 'blob:test'; created.push(url); return url; }, revokeObjectURL(url) { revoked.push(url); } }
+  });
+  await studio.load({ size: 4096, type: 'audio/wav' });
+  assert.ok(studio.nodes);
+  studio.applySettings({ bypass: true });
+  assert.equal(studio.nodes.gain.gain.value, 1);
+  studio.destroy();
+  assert.deepEqual(created, ['blob:test']);
+  assert.deepEqual(revoked, ['blob:test']);
+  assert.equal(studio.nodes, null);
+});
