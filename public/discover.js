@@ -84,18 +84,7 @@ export function initDiscovery({ api, spotify, isHost, act, showToast, armPlaybac
       playlist.title = 'Add song to playlist';
       playlist.setAttribute('aria-label', 'Add ' + track.title + ' to a playlist');
       playlist.addEventListener('click', () => {
-        const library = getLibrary();
-        if (!library.data.playlists.length) return showToast('Create a playlist in Your Library first.');
-        const choice = window.prompt('Choose playlist number:\n' +
-          library.data.playlists.map((p, i) => (i + 1) + '. ' + p.name).join('\n'), '1');
-        if (choice === null) return;
-        const index = Number(choice) - 1;
-        const target = library.data.playlists[index];
-        if (!Number.isInteger(index) || !target) return showToast('Choose a valid playlist number.');
-        try {
-          const added = library.addToPlaylist(target.id, track);
-          showToast(added ? 'Added to ' + target.name : 'Already saved in this playlist.');
-        } catch (error) { showToast(error.message); }
+        window.dispatchEvent(new CustomEvent('shatsu:addtoplaylist', { detail: { track } }));
       });
       row.append(playlist);
       results.append(row);
