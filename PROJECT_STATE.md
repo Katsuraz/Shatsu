@@ -540,3 +540,13 @@ Added `specs/006-intelligent-karaoke-audio-studio/research.md` on 2026-12-21.
 - The tested commit includes the R4 source fixes and the R5 Music Timeline implementation, provider observation wiring, UI, and automated tests.
 - Commits after the tested code head through 3796945e1643e3a814b6f6e9ac4ce5c454d8f7d2 were documentation/task-state updates only. No source or test code changed after the successful run.
 - R4 T024–T025 and R5 T016–T017 are marked complete for automated CI. Browser, Android WebView, low-memory, and two-listener runtime QA remains deferred to R6.
+
+
+## 23. R6 source audit and Android file picker
+
+- Created R6 integrated polish/QA spec, plan, task list and source security review under specs/008-integrated-polish-qa/.
+- Completed source-level review of route ownership, room/SSE authorization, request bounds, server lifecycle, CSP/security headers, Android WebView navigation/settings, bridge exposure, local data boundaries and exports (R6 T001–T004).
+- Documented residual risks: no trusted client-IP rate limiter, SSE session token in query string, addJavascriptInterface visibility to frames, cleartext enabled for private/local custom servers, and volatile in-memory rooms. These are documented, not silently treated as fixed.
+- Added Android WebChromeClient file selection using FileChooserParams.createIntent/parseResult, MIME filters from the HTML input, current main-frame origin validation, content://-only results, cancellation handling and callback cleanup on Activity destruction.
+- Added a source contract test for the Android file picker. Android Gradle compilation and real file selection remain unverified; npm CI does not compile the Android project.
+- No APK build, deployment, merge or release was performed. R6 T006–T015 remain pending runtime verification, final acceptance and explicit build authorization.
