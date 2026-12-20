@@ -14,6 +14,6 @@
 - [x] T009 Review provider player reconciliation after recovery.
 
 ## Verification
-- [ ] T010 Run consolidated syntax checks and Node test suite.
+- [x] T010 Run consolidated syntax checks and Node test suite (Shatsu CI run 50681220979 passed for the retry implementation; run 50681226138 passed for the following state documentation commit).
 - [ ] T011 Complete desktop and Android WebView offline/restart smoke tests.
-- [ ] T012 Update PROJECT_STATE.md with exact CI and runtime evidence.
+- [x] T012 Record exact CI evidence in PROJECT_STATE.md; desktop/Android runtime evidence remains deferred to R6.
